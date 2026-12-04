@@ -3,15 +3,16 @@ name: flash-scenario-family
 description: FLASH 场景家族派生（模板 + SCENE VARS 块 + build_family）、运行时关辐射变体（_F）、cn4/IONMIX4 表能群数与密度网格核查、tmax 覆盖守卫与套件批量测试、WSL 环境故障快查。触发词：场景家族、派生场景、build_family、build_sic_family、关辐射、_F 变体、run_ml_suite、SCENE VARS、tmax 覆盖、套件测试、cn4 表、能群数、密度网格。
 ---
 
-> 最后核对：2026-11-06 · commit 72f6428
+> 最后核对：2026-12-04 · commit 53e58a1
 
 # FLASH 场景家族派生 + 关辐射变体工作流
 
 适用：从已有 1D 多层示踪场景派生材质/深度/辐射开关变体家族。
-参考实现（已核实存在于 `flash/scenarios/private/tracer/`）：
-- CHTi 家族：`tracer/CHTi/CHTi1.py`（模板）+ `build_family.py` + `run_ml_suite.py` + `check_suite_initial.py`
-- TiTi 家族：`tracer/TiTi/TiTi1.py` + `build_titi_family.py`（SHLD_MATERIAL 新增 "Ti" 分支，shld CH→Ti 4.54，与 Ti 示踪层同 3 键绑定）
-- 单一纯材料家族：`tracer/OneSi_ml.py` + `build_sic_family.py` + `run_sic_suite.py` + `check_sic_initial.py`
+参考模板（已核实存在于 `flash/scenarios/private/tracer/`）：
+- CHTi 家族：`tracer/CHTi/CHTi1.py`
+- TiTi 家族：`tracer/TiTi/TiTi1.py`（SHLD_MATERIAL 新增 "Ti" 分支，shld CH→Ti 4.54，与 Ti 示踪层同 3 键绑定）
+- 单一纯材料家族：`tracer/OneSi_ml/OneSi_ml.py`
+历史批量脚本 `build_family.py` / `run_ml_suite.py` / `check_suite_initial.py` 等已不在当前树；按各场景入口或统一 CLI `python -m flash.scenarios.core.entry.cli run <scene>` 执行。
 
 ## 1. 家族模板架构（替代逐脚本复制）
 
@@ -67,23 +68,22 @@ rt_mgd*/op_* 参数保留不动（关闭时无害）。FLASH 接受 useRadTrans 
 
 ## 6. 套件批量测试
 
-`run_ml_suite.py` / `run_sic_suite.py`：SCENARIOS 列表 + `--only a,b,c` 过滤 +
-`--tmax` 统一覆盖（子进程传 `repr(args.tmax)`）+ 每场景计时 PASS/FAIL 汇总表。
-验证运行 tmax=1e-11 每场景 ~1 min（WSL）。tmax 极小时单帧守卫跳过时空图属正常。
+历史 `run_ml_suite.py` / `run_sic_suite.py` 已不在当前树。现按统一 CLI
+`python -m flash.scenarios.core.entry.cli run <scene> --mode wsl` 逐场景执行，并用
+`--tmax` 等价的场景参数覆盖做短时验证；tmax 极小时单帧守卫跳过时空图属正常。
 
 ## 7. 初始帧快检
 
-`check_suite_initial.py`（CHTi 家族，剖面自证匹配 run 归属）与
-`check_sic_initial.py`（OneSi/OneC 家族，RHO_SOLID dict 按材质判定；
-FlashDataLoader + `extraction_mode="yt"`，禁裸 load()）：chk_0000 检查
-各标记层密度、samp 基体、物种 0/1 阶跃（层内均值≈1、层外 max≈1e-99）。
-新增场景只需在 SCENARIOS/RHO_SOLID 映射加一行。
+历史 `check_suite_initial.py` / `check_sic_initial.py` 已不在当前树。现用
+`flash.output_pro` 的 `FlashDataLoader(..., extraction_mode="yt")` 读取 chk_0000，
+按各场景标记层与 `RHO_SOLID` 口径检查密度、samp 基体和物种 0/1 阶跃
+（层内均值≈1、层外 max≈1e-99）；禁裸 `load()`。
 
 ## 8. WSL 环境故障快查（FLASH exit=1 且秒退）
 
 - objdir（FLASH 树内 `LaserSlab_*` 目录）检查 `flash4` 可执行存在且 `flash.par` 非 0 字节；
   0 字节 par = 编译/复制被瞬时中断，单独重跑即恢复。（objdir 位置由 FLASH 树部署路径决定，
-  环境自检：`python -m flash.scenarios.core.runner --check-env`）
+  环境自检：`python -m flash.flash_run.modes.runner --check-env`）
 - Windows "页面文件太小"（WinError 1455）会让 HDF5 分析内存分配失败 →
   脚本误判 FAIL（FLASH 本体与分析逻辑均正常），错峰重跑即可。
 

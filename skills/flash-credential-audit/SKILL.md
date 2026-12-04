@@ -3,7 +3,7 @@ name: flash-credential-audit
 description: 全库硬编码与凭证审查：扫描所有脚本/文档/配置中的硬编码凭据（token/password/真实账号/内网地址/URL 内嵌凭据），白名单仅允许默认用户名 hello、默认密码 123 作演示与占位符。发布前、新脚本/文档入库前、定期巡检时使用。触发词：硬编码、凭证审查、敏感信息、secret、token 泄露、账号扫描、发布前检查。
 ---
 
-> 最后核对：2026-11-07 · commit 1586052
+> 最后核对：2026-12-04 · commit 53e58a1
 
 # 硬编码与凭证审查（flash-credential-audit）
 

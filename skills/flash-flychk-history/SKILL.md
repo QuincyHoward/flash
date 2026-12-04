@@ -3,7 +3,7 @@ name: flash-flychk-history
 description: 由 FLASH 1D chk/plt HDF5 输出生成 NIST FLYCHK history 模式上传 zip 的完整工作流（gen_flychk_his 包）：数据源加载、区域选择 DSL、单位换算、聚合、自包含 zip 写出与回读自检。触发词：FLASH 转 FLYCHK、FLYCHK history 输入、gen_flychk_his、flychk 输入 zip、history 模式输入、区域聚合、示踪层。
 ---
 
-> 最后核对：2026-11-06 · commit 72f6428
+> 最后核对：2026-12-04 · commit 53e58a1
 
 # FLASH 数据 → FLYCHK history 输入 zip
 

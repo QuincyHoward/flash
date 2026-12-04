@@ -3,7 +3,7 @@ name: flash-run-deploy
 description: FLASH 三模式运行体系（wsl/hpc-remote/hpc-insitu）：模式矩阵与解析优先级、目录契约（flash_sim_runs 外置）、环境变量总表、slurm 作业控制、超算分析 python 回退链、三端一致性自检、MPII_F_TRUE 等运行期环境故障。触发词：三模式、wsl 运行、hpc 部署、超算提交、sbatch、slurm、FLASH_RUN_MODE、hpc-insitu、作业链、run_job_chain、MPII_F_TRUE、LD_LIBRARY_PATH。
 ---
 
-> 最后核对：2026-11-06 · commit 54a9f69
+> 最后核对：2026-12-04 · commit 53e58a1
 > §9 底层 API 速查自旧版同名技能校正并入（2026-11-06；旧 <ACCOUNT> 机名硬编码、`physimx_sim.flash.*` 前缀已废弃）
 
 # FLASH 三模式运行与超算部署
@@ -74,7 +74,7 @@ venv 路线自带 h5py 3.14 + yt 4.4.0，替代旧 module 路线。
 ## 6. 三端一致性自检
 
 ```bash
-python -m flash.scenarios.core.runner --check-env
+python -m flash.flash_run.modes.runner --check-env
 ```
 
 报告：平台判定 / venv / FLASH 树（含 SNB 树）/ runs_root 可写性 / slurm 可用性 / 凭据存在性 / 三模式各自 ✓✗ / git HEAD（对照超算 bundle 同步）。
@@ -123,7 +123,7 @@ done
 
 ⚠️ 旧 API 名称已变更：`submit_sbatch→submit_job`、`poll_job→check_job`、`find_best_route→get_best_route`；
 旧诊断入口 `python -m physimx_sim.flash.test.remote_connect.diagnostics/test_sbatch` 已删除，
-环境自检统一用 §6 的 `python -m flash.scenarios.core.runner --check-env`。
+环境自检统一用 §6 的 `python -m flash.flash_run.modes.runner --check-env`。
 超算规格（分区/核数/module）以 `docs/FLASH三模式运行体系.md` 与 deploy 固化 ENV_BLOCK（§7）为准，不在技能内维护机名细节。
 
 ## 关联资源

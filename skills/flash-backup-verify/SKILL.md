@@ -3,7 +3,7 @@ name: flash-backup-verify
 description: FLASH 项目发布前的备份与独立使用验证工作流：scripts/04_backup/usb_backup.py 双模式（gitee/full）备份到任意目录，硬链接隔离副本验证备份包可独立 import 使用，gitignore 分发规则与发布清单。触发词：发布前备份、USB 备份、usb_backup、gitee 模式、full 模式、独立部署测试、备份验证、release。
 ---
 
-> 最后核对：2026-11-06 · commit 72f6428
+> 最后核对：2026-12-04 · commit 53e58a1
 
 # FLASH 项目备份 + 独立使用验证
 

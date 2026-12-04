@@ -168,7 +168,7 @@ diff_coeffLoc = condLoc / (xden * cv)  ! 扩散系数 = κ/(ρ·c_v)
 ∂u_g/∂t + ∇·(u_g·v) + ... = -∇·q_g + Q_emis,g - Q_abs,g
   其中 q_g = -D_g·∇u_g,  D_g = c/(3κ_tr,g)
   Q_abs,g = c·κ_a,g·u_g
-  Q_emis,g = κ_e,g·c·aT^4·[P(x_g) - P(x_{g+1})]   (Planck积分)
+  Q_emis,g = κ_e,g·c·aT^4·[P(x_{g+1}) - P(x_g)]   (Planck积分)
 ```
 
 ### 源码映射
@@ -184,7 +184,7 @@ diff_coeffLoc = condLoc / (xden * cv)  ! 扩散系数 = κ/(ρ·c_v)
 | **辐射边界条件** | `.../MGD/RadTrans_mgdSetBc.F90` | / |
 | **组能量汇总** | `physics/RadTrans/RadTransMain/RadTrans_sumEnergy.F90` | / |
 | **Planck积分** | `physics/RadTrans/RadTransMain/RadTrans_planckInt.F90` | / |
-| **不透明度查询** | `physics/materialProperties/Opacity/OpacityMain/.../Opacity.F90` | 返回 κ_a, κ_e, κ_tr |
+| **不透明度查询** | `physics/materialProperties/Opacity/OpacityMain/.../Opacity.F90` | PA/PE/RO 三类表统一以 `TELE_VAR` 查表，返回 κ_a, κ_e, κ_tr |
 | **扩散求解器** | `physics/Diffuse/DiffuseMain/Diffuse_solveScalar.F90` | 隐式求解 |
 
 ### 核心源码（MGD/RadTrans.F90）
@@ -198,8 +198,8 @@ do gloc = 1, NGROUPS
   ! 行316: 前导系数 = 1.0
   DFCF_VAR = 1.0
 
-  ! 行319: 吸收项 Q_abs = c·κ_a
-  ABSR_VAR = C * absorb_opac
+  ! 行319: 吸收项 Q_abs = c·κ_a；ABSR_VAR 为吸收率系数，单位 s⁻¹
+  ABSR_VAR = C * absorb_opac        ! 体积吸收源 = ABSR_VAR·u_g, erg·cm⁻³·s⁻¹
 
   ! 行322-333: 发射项 (Planck积分)
   tele = TELE_VAR
@@ -207,7 +207,7 @@ do gloc = 1, NGROUPS
   xgp1 = rt_mgdBounds(g+1) / (KB*tele)
   call RadTrans_planckInt(xg, pxg)
   call RadTrans_planckInt(xgp1, pxgp1)
-  emiss = emit_opac * C * A*tele**4 * 15/pi**4 * (pxgp1 - pxg)
+  emiss = emit_opac * C * A*tele**4 * 15/pi**4 * (pxgp1 - pxg)   ! erg·cm⁻³·s⁻¹
   EMIS_VAR = emiss
 
   ! 行340: 通量限流值
@@ -220,6 +220,8 @@ do gloc = 1, NGROUPS
   change = change + urad * C * absorb_opac
 end do
 ```
+
+> 口径订正（以 FLASH 4.8 源码为准）：`MGDC_VAR` 在 MGD 中是临时累加器（先存群能量和，后累加辐射-物质净交换率），**不是**限流后的扩散系数；限流后的 \(D_g\) 保存在 `COND_VAR`。求解循环内 `gvar` 已乘密度，为 per-volume 体能量密度，扩散结束才除回 per-mass。上述行号为 WSL 原始源码口径，本地插桩副本行号会漂移。
 
 ---
 

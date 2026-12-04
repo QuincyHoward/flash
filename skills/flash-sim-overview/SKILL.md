@@ -3,7 +3,7 @@ name: flash-sim-overview
 description: flash-sim 项目入口导航：分层架构、5 分钟上手、典型工作流（场景调用/par 生成/HDF5 分析/多模式运行）。初次接触本项目、需要全局结构地图或寻找"该用哪个模块"时使用。触发词：flash-sim 是什么、项目结构、怎么上手、工作流、模块地图、场景系统、FlashSimulator。
 ---
 
-> 最后核对：2026-11-06 · commit 54a9f69
+> 最后核对：2026-12-04 · commit 53e58a1
 > 「请求→技能→模块」路由矩阵自旧 flash-workflow-orchestrator（L0 元技能）校正并入（2026-11-06）
 
 # flash-sim 项目概览与导航
@@ -34,14 +34,14 @@ flash-sim 是 FLASH 高能量密度物理（HEDP）仿真的全功能 Python 封
 1. **环境安装/自检**（自愈式）：`python start_flash.py` — 创建平台专属 venv
    （Windows→`.venv-win`，Linux/WSL→`.venv-linux`），安装依赖，跑三套全局测试。
    只装不测：`--no-tests`；离线：`--offline`（查 `wheelhouse/`）。
-2. **一键场景仿真**（默认 `RUN_MODE="wsl"`，零修改可跑）：
+2. **一键场景仿真**（默认统一 CLI `--mode auto`，平台自适应）：
    ```bash
-   # Windows
-   .venv-win\Scripts\python.exe flash\scenarios\center_evolution\ch_center\laserslab1d_local_custom.py
-   # WSL
-   .venv-linux/bin/python flash/scenarios/public/center_evolution/ch_center/laserslab1d_local_custom.py
+   python -m flash.scenarios.core.entry.cli run ch_center
+   python -m flash.scenarios.core.entry.cli run ch_center --mode wsl
+   python -m flash.scenarios.core.entry.cli run ch_center --mode hpc-remote
    ```
-   超算模式：脚本顶部 `RUN_MODE` 改 `"hpc"`，或环境变量 `FLASH_RUN_MODE=hpc`。
+   场景脚本位于 `flash/scenarios/public/LaserCompression_twoside/center_evolution/ch_center/`。
+   直跑脚本无 argparse，模式由环境变量 `FLASH_RUN_MODE` 指定；统一 CLI 优先。
 3. **场景系统调用**：
    ```python
    from flash.scenarios.core.scene_reg.registry import get_scenario, list_scenarios

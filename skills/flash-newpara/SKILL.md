@@ -3,7 +3,7 @@ name: flash-newpara
 description: FLASH 新参数/多区密度剖面生成器（gen_newpara）：新增 sim_* 运行时参数的 5 步流程、增量边界多区划分、5 种密度剖面（常量/指数衰减/指数增长/线性/高斯）、物种名 4 字符约束。创建全新仿真需要自定义参数、多区（>2 物质）密度、渐变剖面时必须优先使用。触发词：新参数、sim_ 参数注册、多区密度、密度剖面、gen_newpara、NewParaGenerator、增量边界、渐变剖面、物种名截断。
 ---
 
-> 最后核对：2026-11-06 · commit 54a9f69
+> 最后核对：2026-12-04 · commit 53e58a1
 > 来源：用户级 flash-newpara 技能吸收（API 已按本仓 gen_newpara 现行代码校正）
 
 # 新变量/多区密度剖面生成（flash-newpara）
@@ -88,5 +88,5 @@ TYPE 对照：REAL→real 模块变量；INTEGER→integer；BOOLEAN→logical�
 ## 关联资源
 
 - `flash/input_gen/gen_newpara/README.md` / `RP_Reference.md`（权威详解）
-- `test/newpara/`（多区控制完整 F90 示例）、`test/newpara/flash_profile/`（剖面全扫描测试）
+- `test/newpara/`（多区控制完整 F90 示例；剖面全扫描工件已清理）
 - `flash-input-gen`（标准 8 文件流程）、`flash-par-gen`（.par 排版规范）

@@ -3,7 +3,7 @@ name: flash-eos-op
 description: FLASH EOS/不透明度数据子体系：gen_eos_op 表文件管理与 eosop_pro 解析/转换/绘图。处理 .cn4/.cnr IONMIX 文件（格式判据、计数式校验、E12.6 指数溢出修复）、grupbd 能群一致性、材料注册、feos EOS 表生成与 .feos→cn4 转换、uk/uv 标记、绘图规约、表分发 gitignore 策略时使用。触发词：EOS、不透明度、cn4、cnr、ionmix、feos、.feos、eosop_pro、物态方程、grupbd、eosmeta、E12.6、材料表。
 ---
 
-> 最后核对：2026-11-15
+> 最后核对：2026-12-04 · commit 53e58a1
 
 # EOS/不透明度数据子体系（gen_eos_op + eosop_pro）
 
@@ -61,7 +61,7 @@ re.sub(r"(\d\.\d{6})([-+]\d{3})", r"\1E\2", text)
 ## 3. 表文件管理 API（EOSOpacityGenerator）
 
 ```python
-from input_gen.gen_eos_op import EOSOpacityGenerator
+from flash.input_gen.gen_eos_op import EOSOpacityGenerator
 g = EOSOpacityGenerator()
 g.get_eos_file("silicon")                    # 别名/stem/容错查找 → Path
 g.copy_eos_file("ch_mix", target_dir)        # 复制 + 写 <stem>.eosmeta.json

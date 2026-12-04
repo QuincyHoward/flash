@@ -3,7 +3,7 @@ name: flash-git-publish
 description: 仓库推送/拉取/发版/PyPI 发布一站式流程（scripts/03_git_publish 工具组）：git_push.py 一键推送（Gitee+超算、--tags 发版）、git_pull.py 安全拉取、publish_pypi.py 发布、凭据体系（credentials.enc）与 403 排障。需要同步 Gitee、拉取远端、打标签发版、发布 PyPI 时使用。触发词：推送、push、拉取、pull、同步 Gitee、发布 PyPI、打标签、tag、发版、403、token 未授权。
 ---
 
-> 最后核对：2026-11-15 · commit 6b565a0（历史改写强推 + Gitee GC 实操）
+> 最后核对：2026-12-04 · commit 53e58a1（历史改写强推 + Gitee GC 实操）
 
 # 仓库推送 / 拉取 / 发版（flash-git-publish）
 
@@ -125,5 +125,5 @@ git <AUTH_PREFIX> -C <repo> push --force-with-lease=refs/heads/master:<OLD_SHA> 
 
 - `scripts/03_git_publish/`（git_push/git_pull/publish_pypi/_git_auth/_git_credential_helper、
   tag-release.sh、git-tag-with-test.sh）
-- `docs/GIT_WORKFLOW.md`（Git 工作流与测试分层）、`deploy/README.md`（离线安装）
+- `docs/others/GIT_WORKFLOW.md`（Git 工作流与测试分层）、`deploy/README.md`（离线安装）
 - `flash-backup-verify`（发布前备份与独立验证）

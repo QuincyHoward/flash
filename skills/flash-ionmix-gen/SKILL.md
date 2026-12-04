@@ -3,12 +3,12 @@ name: flash-ionmix-gen
 description: IONMIX 生成 EOS/不透明度 cn4 数据表的完整工作流：IONMIXInputGen 参数字典、ionmxinp 生成、WSL gfortran 编译/运行 abjt_03、cn4 文件命名规范（Z 占比 + _{n}g 群数后缀）、gen_Si/gen_mywork 模板复制流程、0 字节输出与电离势缺失排查、生成后用 eosop_pro 解析验证与绘图。触发词：生成 cn4、IONMIX 生成、生成 EOS 数据、gen_Si、gen_mywork、ionmxinp、IONMIXInputGen、abjt_03、群数后缀、能群边界生成、eosop 数据生成。
 ---
 
-> 最后核对：2026-11-14 · commit c7b2c92（含 _{n}g 群数后缀命名）
+> 最后核对：2026-12-04 · commit 53e58a1（含 _{n}g 群数后缀命名）
 
-# IONMIX 生成 eosop 数据工作流（ionmix/Ionmix_run）
+# IONMIX 生成 eosop 数据工作流（ionmix/ionmix_run）
 
 权威参考：
-- `flash/input_gen/gen_eos_op/ionmix/Ionmix_run/IONMIX用户指南.md` — 物理模型/参数详解（1274 行）
+- `flash/input_gen/gen_eos_op/ionmix/ionmix_run/IONMIX用户指南.md` — 物理模型/参数详解（1282 行）
 - `flash/input_gen/gen_eos_op/ionmix/README.md` — 包概览
 - 解析/绘图侧见 **flash-eos-op** skill（eosop_pro）
 
@@ -16,16 +16,15 @@ description: IONMIX 生成 EOS/不透明度 cn4 数据表的完整工作流：IO
 
 ```
 gen_eos_op/ionmix/
-├── Ionmix_run/                 ← 生成器（Python 层）
+├── ionmix_run/                 ← 生成器（Python 层）
 │   ├── ionmix_core.py          ← IONMIXInputGen 类（唯一核心）
 │   ├── gen_Si.py               ← 可运行模板（Si/Au/N 示例）
 │   ├── gen_mywork.py           ← 用户自定义模板（复制改名用）
 │   ├── gen_examples.py / gen_paper.py / gen_hohlraum10.py
 │   ├── IONMIX用户指南.md
 │   └── outputfiles/cn4/<脚本名>/   ← 产物落这里
-├── src/Ionmix/                 ← Fortran 源码与二进制
+├── src/ionmix/                 ← Fortran 源码与二进制
 │   ├── abjt_03.f / abjt_03     ← IONMIX 源码（ABJT, CPC 1989）与 ELF 可执行
-│   ├── ATOMxx.DAT              ← 默认电离势缺失时的补充文件
 │   └── ionmxout / ionmxbug / implot0x
 └── temp_delete/                ← 旧版遗留（勿用）
 ```
@@ -33,7 +32,7 @@ gen_eos_op/ionmix/
 ## 2. 核心用法（IONMIXInputGen）
 
 ```python
-import sys; sys.path.insert(0, r"<...>/gen_eos_op/ionmix/Ionmix_run")
+import sys; sys.path.insert(0, r"<...>/gen_eos_op/ionmix/ionmix_run")
 from ionmix_core import IONMIXInputGen
 
 gen = IONMIXInputGen()

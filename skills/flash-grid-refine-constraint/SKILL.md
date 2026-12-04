@@ -3,7 +3,7 @@ name: flash-grid-refine-constraint
 description: FLASH AMR 网格细化约束生成器（gen_Grid_markRefineDerefine）：逐材料区域的层级约束 Grid_markRefineDerefine.F90 生成，区域分层细化、多材料不同细化层级、超薄层保护。需要自定义 AMR 细化行为时使用。触发词：网格细化约束、Grid_markRefineDerefine、AMR 分区细化、lrefine 约束、ZoneConfig、超薄层、细化层级。
 ---
 
-> 最后核对：2026-11-06 · commit 54a9f69
+> 最后核对：2026-12-04 · commit 53e58a1
 > 来源：用户级 flash-grid-refine-constraint 技能吸收（导入路径与参考文件已按本仓现行代码校正）
 
 # AMR 网格细化约束（flash-grid-refine-constraint）
@@ -84,7 +84,7 @@ gen.save("sim_input/Grid_markRefineDerefine.F90")
 ## 常见坑
 
 - ⚠️ 旧导入 `from flash.input_gen.gen_Grid_markRefineDerefine import ...` 无效（包 `__init__` 为空），必须 `.generator` 结尾
-- ⚠️ 旧参考 `refs/Grid_markRefineDerefine_编写指南.md`、`refs/Al_CH_He_laser_cart1D/` 已删除；非 C3 模式（模式 B/E 几何/阈值判据）需求现参考 `flash/input_gen/gen_otherf90s/README.md` 与 FLASH-Expert 上游（`temp/FLASH-Expert/`）
+- ⚠️ 旧参考 `refs/Grid_markRefineDerefine_编写指南.md`、`refs/Al_CH_He_laser_cart1D/` 已删除；非 C3 模式（模式 B/E 几何/阈值判据）需求现参考 `flash/input_gen/gen_otherf90s/README.md` 与 FLASH-Expert 上游本地镜像（`skills/flash-knowledge/upstream/FLASH-Expert/`）
 
 ## 关联资源
 

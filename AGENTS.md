@@ -33,15 +33,18 @@ python -m flash.scenarios.core.runner --check-env   # 三模式环境自检
 | `flash-newpara` | 新增 sim_* 参数 5 步注册；多区密度/增量边界/5 种渐变剖面；物种名 4 字符约束 | `flash/input_gen/gen_newpara/` |
 | `flash-grid-refine-constraint` | 自定义 AMR 网格细化约束（逐材料分层、超薄层保护，可选组件） | `flash/input_gen/gen_Grid_markRefineDerefine/` |
 | `flash-eos-op` | IONMIX cn4/cnr EOS/不透明度表处理（eosop_pro） | `flash/input_gen/gen_eos_op/` |
+| `flash-ionmix-gen` | IONMIX 输入卡生成、WSL 运行、cn4 命名与生成后 eosop_pro 验证 | `flash/input_gen/gen_eos_op/ionmix/` |
 | `flash-flychk-history` | FLASH 输出 → NIST FLYCHK history 上传 zip | `flash/input_gen/gen_flychk_his/` |
 | `flash-hpc-fetch` | 超算结果批量下载（SFTP 并行、完整性校验） | `scripts/02_hpc/` |
 | `flash-data-extract` | 无 yt 环境纯 h5py 提取 FLASH AMR；批读提速；float32 溢出 | `flash/output_pro/loader` |
 | `flash-backup-verify` | 发布前备份与独立验证 | `scripts/04_backup/usb_backup.py` |
 | `flash-knowledge` | FLASH 物理/setup/参数语义问答（激光/EOC/网格/流体/EOS/辐射输运等 11 单元）；方程↔源码对照反查（src_finding 文档组） | 导航型 skill（references/src_finding/） |
+| `flash-source-var-audit` | FLASH 源码核查、输出中间/新增物理量、VARIABLE 设计、chk `unknown names` 审计、闭合残差与分群一致性核查、文档同步 | `skills/flash-source-var-audit/`（references/ 三案例） |
 | `flash-pitfalls` | 报错→根因→修复速查（编译/运行/物理失真） | 报错信息检索 |
 | `flash-param-lookup` | 不认识的 FLASH runtime 参数查权威定义/默认值/取值范围（联网 rpDoc + 本地 4050 参数索引） | `skills/flash-param-lookup/`（联网 skill） |
 | `flash-readme-sync` | 全仓 README 自底向上巡检维护（叶子先/父级后，先读代码后更新文档）、空白 README 补写 | `skills/flash-readme-sync/` |
-| `flash-skill-sync` | 全体系 skill 巡检（接口冒烟/声明核对）与合并/边界梳理；含当前 22 skill 边界基线 | `skills/flash-skill-sync/` |
+| `flash-skill-sync` | 全体系 skill 巡检（接口冒烟/声明核对）与合并/边界梳理；含当前 26 skill 边界基线 | `skills/flash-skill-sync/` |
+| `flash-credential-audit` | 凭据体系审计：加密存储、credential helper、敏感信息扫描与发布前门禁 | `flash/_core/credentials/`、`scripts/08_docs/` |
 | `flash-git-publish` | 仓库推送/拉取/打标签发版/PyPI 发布；凭据体系与 403 排障 | `scripts/03_git_publish/` |
 
 ### 通用工程技能（非 FLASH 专属，2026-11-06 吸收）
@@ -67,4 +70,4 @@ python -m flash.scenarios.core.runner --check-env   # 三模式环境自检
 - `skills/README.md` — skill 编写规范与 SKILL.md 模板
 - `docs/README.md` — 文档主索引；`docs/skills-map.md` — skill ↔ docs ↔ 模块三向索引
 - `docs/FLASH三模式运行体系.md` — 运行体系定案
-- 上游 FLASH 源码级知识库（本地未随 git 分发）：`temp/FLASH-Expert/`，git pull 更新通道
+- 上游 FLASH-Expert 本地镜像：`skills/flash-knowledge/upstream/FLASH-Expert/`（可选、未随 git 分发，由 `scripts/03_git_publish/pull_flash_expert.py` 刷新）

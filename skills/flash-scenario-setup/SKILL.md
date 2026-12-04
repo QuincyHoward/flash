@@ -3,7 +3,7 @@ name: flash-scenario-setup
 description: SNB（多群非局域热传导）与 FL-SH 场景的全流程设置：setup 标志、par 参数清单（gr_hypreUseFloor/dtmax/限流器）、+ug 均匀网格与核数、辐射开关（radON 驱动）、dtmax 稳定性判据（读 chk 实测）、A/B 对比护栏、x-t 图 pcolormesh 纪律、SNB 分享红线。触发词：SNB 场景、SNB par、非局域热传导、gr_hypreUseFloor、dtmax、限流器、fl_harmonic、关辐射、radON、x-t 图、SNB 分享、SNB 崩塌。
 ---
 
-> 最后核对：2026-11-06 · commit 54a9f69
+> 最后核对：2026-12-04 · commit 53e58a1
 > 端到端代码示例集：`references/examples.md`（5 例，2026-11-06 自旧 flash-examples 技能校正迁入）
 
 # SNB / FL-SH 场景设置（速查与操作指南）
@@ -95,13 +95,13 @@ useRadTrans = .false.
 
 ## 5. 端到端流程（骨架）
 
-1. 导入源件：`import_sources.py --from <作者包> --also-stock <参考版>`
-2. 生成场景：`gen_scene.py --out <场景> --legs snb,flsh --radiation on`（受控性自检 + 键集差分）
+1. 导入源件：`python flash/scenarios/private/SNB/SNB/scripts/generate/import_sources.py --from <作者包> --also-stock <参考版>`
+2. 生成场景：`python flash/scenarios/private/SNB/SNB/scripts/generate/gen_scene.py --out <场景> --legs snb,flsh --radiation on`（受控性自检 + 键集差分）
 3. **先短时验证**：`tmax=1e-11`，通过后再恢复正式 tmax
-4. 正式运行：`run_scene.py --scene <场景> --side snb`（树自动探测；构建指纹不符/缺 flash4 时强制 setup+make）
-5. 判健康：`chk_probe.py --expect-dtmax 2e-14`（dt 钳位 + ρmax + 守恒）
+4. 正式运行：`python flash/scenarios/private/SNB/SNB/scripts/generate/run_scene.py --scene <场景> --side snb`（树自动探测；构建指纹不符/缺 flash4 时强制 setup+make）
+5. 判健康：`python flash/scenarios/private/SNB/SNB/scripts/analysis/chk_probe.py --expect-dtmax 2e-14`（dt 钳位 + ρmax + 守恒）
 6. 分析绘图：`flash.output_pro`；**x-t 图必须 pcolormesh + 真实逐帧时间坐标（禁 imshow）**
-7. 分享前自检：`check_share_safety.py` 必须 exit 0
+7. 分享前自检：`python flash/scenarios/private/SNB/SNB/scripts/check_share_safety.py` 必须 exit 0
 
 ## 6. 分享规则（SNB 专用）
 

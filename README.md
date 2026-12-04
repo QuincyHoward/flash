@@ -931,6 +931,7 @@ python -m build
 | Codex / OpenCode / Cursor / Zed / Warp / Amp / Jules / VS Code | 原生读取根级 `AGENTS.md` → 按索引表加载 `skills/<name>/SKILL.md` |
 | Claude Code | 根级 `CLAUDE.md`（首行 `@AGENTS.md` 导入） |
 | WorkBuddy | 项目级 `.workbuddy/skills/` 自动加载——由 `python scripts/sync_workbuddy_skills.py` 从 `skills/` 单向镜像（`--dry-run` 预览 / `--check` 一致性校验） |
+| CodeBuddy | 项目级 `.codebuddy/skills/` 自动加载——由 `python scripts/sync_codebuddy_skills.py` 从 `skills/` 单向镜像；只管理 `.codebuddy/skills/`，不触碰 `.codebuddy/plans/` |
 | 其他任意 Agent | 纯 markdown 链路：`AGENTS.md` → `skills/README.md` → 对应 `SKILL.md` |
 
 **技能清单速览**（详细触发场景见 `AGENTS.md`）：

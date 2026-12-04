@@ -3,7 +3,7 @@ name: flash-hpc-fetch
 description: 从超算批量下载 FLASH 结果文件（chk/plt/日志）的稳健 SFTP 模式：会话策略按批量规模二选、连接级重试、多线程并行、逐文件字节数校验、原子改名、收敛遍，以及凭据解析、远端路径定位、解释器选择三个前置坑与 T1-T6 传输层缺陷。触发词：超算下载、SFTP 下载、下载卡住、.part 残留、socket is closed、批量拉取 chk、paramiko 下载、hpc_download_results、结果回收。
 ---
 
-> 最后核对：2026-11-06 · commit 14e320f（skill 巡检：分工声明补齐）
+> 最后核对：2026-12-04 · commit 53e58a1（skill 巡检：分工声明补齐）
 > 分工：本 skill 管**结果回收（下载/校验）**；作业提交与运行部署用 `flash-run-deploy`。
 
 # HPC/SFTP 批量下载 —— 并行 + 容错 + 校验
@@ -30,7 +30,7 @@ description: 从超算批量下载 FLASH 结果文件（chk/plt/日志）的稳�
 
 ## 3. ★ 三个前置坑（不解决则脚本静默失败）
 
-1. **解释器缺 `cryptography` → 脚本无输出直接退出**：凭据解密链（`flash/_core/credentials/`）惰性导入 Fernet，基础托管解释器不含该包。**必须用工作区 `.venv` 解释器**（已含 numpy/h5py/paramiko/cryptography）。排查手段：先跑 `--dry-run`，秒级暴露环境问题。
+1. **解释器缺 `cryptography` → 脚本无输出直接退出**：凭据解密链（`flash/_core/credentials/`）惰性导入 Fernet，基础托管解释器不含该包。**必须用工作区 `.venv` 解释器**（已含 numpy/h5py/paramiko/cryptography）。排查手段：用 `importlib.util` 最小加载脚本（`main` 可调用即可），该脚本无 `--dry-run` 参数，裸跑会直接连 SSH。
 2. **分离进程（nohup/DETACHED）在沙箱里启动即被杀**：返回 PID 但进程随即消失、stdout 0 字节。**用宿主自带的后台任务机制**，不用 nohup/Start-Process/DETACHED。
 3. **paramiko 不展开 `~`**：`sftp.listdir_attr('~/...')` → No such file。必须先解析绝对路径：
 
@@ -101,7 +101,7 @@ def get_one(route, rdir, name, expect, lpath):
 
 ## 8. 通用检查清单
 
-- [ ] 用 `.venv` 解释器；先 `--dry-run` 验证凭据 + 远端路径
+- [ ] 用 `.venv` 解释器；最小加载脚本验证依赖与 `main` 可调用，凭据/远端路径实跑前单独确认
 - [ ] 远端根用 `printf '%s' "$HOME"` 解析（T1）
 - [ ] 单文件 `settimeout` ≥ 1800 s
 - [ ] 会话策略匹配批量规模；不跨线程共享会话

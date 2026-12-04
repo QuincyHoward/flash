@@ -36,16 +36,22 @@
 | `flash-newpara` | `flash/input_gen/gen_newpara/README.md`, `RP_Reference.md` | `flash/input_gen/gen_newpara/`, `test/newpara/` |
 | `flash-grid-refine-constraint` | `flash/input_gen/gen_otherf90s/README.md` | `flash/input_gen/gen_Grid_markRefineDerefine/generator.py` |
 | `flash-eos-op` | `flash/input_gen/gen_eos_op/README.md`, `gen_eos_op/eosop_pro/docs/README.md` | `flash/input_gen/gen_eos_op/`（eosop_pro/ionmix/feos/eos_op_data） |
+| `flash-ionmix-gen` | `flash/input_gen/gen_eos_op/ionmix/README.md`, `IONMIX用户指南.md` | `flash/input_gen/gen_eos_op/ionmix/ionmix_run/`, `src/ionmix/` |
 | `flash-flychk-history` | — | `flash/input_gen/gen_flychk_his/` |
 | `flash-hpc-fetch` | — | `scripts/02_hpc/` |
 | `flash-data-extract` | `flash/output_pro/FLASH物理量说明.md` | `flash/output_pro/loader/`, `flash/output_pro/extraction_modes.py`, `flash/output_pro/parallel.py` |
 | `flash-backup-verify` | — | `scripts/04_backup/usb_backup.py` |
-| `flash-knowledge` | `docs/reference/param_index_flash48.md`；references/src_finding/（方程↔源码对照，迁自 flash_src） | 上游 `temp/FLASH-Expert/skills/`（不入 git）；FLASH4.8 源码树（仓外 `simulation/flash/flash_src/FLASH4.8/FLASH4.8/`） |
-| `flash-pitfalls` | `docs/FLASH-Expert吸收计划.md` | 上游 `temp/FLASH-Expert/skills/flash-pitfall-finder/` |
-| `flash-param-lookup` | `docs/reference/param_index_flash48.md` | 联网 Flash Center rpDoc_4p8（references/param_index.tsv 本地 4050 参数索引） |
+| `flash-credential-audit` | `flash/_core/credentials/README.md` | `flash/_core/credentials/`, `scripts/08_docs/check_docs.py` |
+| `flash-knowledge` | `docs/param_index_flash48.md`；references/src_finding/（方程↔源码对照，迁自 flash_src） | 上游本地可选镜像 `skills/flash-knowledge/upstream/FLASH-Expert/skills/`（gitignore，不分发）；刷新脚本 `scripts/03_git_publish/pull_flash_expert.py` |
+| `flash-source-var-audit` | `flash/input_gen/FLASH输出新变量的设置.md`, `flash/output_pro/FLASH物理量说明.md`, `flash/scenarios/private/tracer/equations/VCH_ml_de2um_ecl/src/analysis/能量方程各项的计算说明与源码对应关系.md` | `skills/flash-source-var-audit/references/`, `flash/scenarios/private/SNB/SNB/scripts/analysis/`, `flash/scenarios/private/tracer/equations/VCH_ml_de2um_ecl/src/analysis/energy_equation_validation/` |
+| `flash-pitfalls` | `docs/FLASH-Expert吸收计划.md` | 上游本地镜像 `skills/flash-knowledge/upstream/FLASH-Expert/skills/flash-pitfall-finder/`（gitignore，不分发） |
+| `flash-param-lookup` | `docs/param_index_flash48.md` | 联网 Flash Center rpDoc_4p8（references/param_index.tsv 本地 4050 参数索引） |
 | `flash-readme-sync` | `scripts/08_docs/check_docs.py` | 全仓 117+ README（豁免 PlasmaPy/_legacy_diags/pytest_cache/backup） |
-| `flash-skill-sync` | `AGENTS.md`, `skills/README.md` | 全部 `skills/*/SKILL.md`（22 个，边界基线 2026-11-06 定案） |
-| `flash-git-publish` | `docs/GIT_WORKFLOW.md` | `scripts/03_git_publish/`（git_push/git_pull/publish_pypi、credentials.enc 凭据体系） |
+| `flash-skill-sync` | `AGENTS.md`, `skills/README.md` | 全部 `skills/*/SKILL.md`（26 个，边界基线 2026-12-04 复核）；`scripts/sync_workbuddy_skills.py`, `scripts/sync_codebuddy_skills.py` |
+| `flash-git-publish` | `docs/others/GIT_WORKFLOW.md` | `scripts/03_git_publish/`（git_push/git_pull/publish_pypi、credentials.enc 凭据体系） |
+| `flash-code-refactor-safe` | — | `skills/flash-code-refactor-safe/`（安全重构流程） |
+| `flash-code-execute-verify` | `test/README.md` | `flash/flash_run/`, `pytest` 抽跑 |
+| `flash-token-budget` | — | `skills/flash-token-budget/`（token 节约纪律） |
 
 ## Docs → Skills
 
@@ -57,17 +63,18 @@
 | `docs/flash_operation_standard.md`（操作规范） | 全部 |
 | `docs/flash_simulation_execution_knowledge.md` | `flash-run-deploy` |
 | `docs/FLASH_深度调研.md` | `flash-knowledge` |
-| `docs/reference/param_index_flash48.md`（FLASH 4.8 参数索引） | `flash-knowledge`, `flash-param-lookup` |
+| `docs/param_index_flash48.md`（FLASH 4.8 参数索引） | `flash-knowledge`, `flash-param-lookup` |
 | `docs/FLASH-Expert吸收计划.md`（上游吸收规划，已并入 skills编写计划.md 执行） | `flash-knowledge`, `flash-pitfalls` |
 | `input_gen/gen_newpara/README.md` / `RP_Reference.md` | `flash-par-gen`, `flash-newpara` |
-| `flash/output_pro/FLASH物理量说明.md` | `flash-output-analysis`, `flash-data-extract` |
+| `flash/input_gen/FLASH输出新变量的设置.md` | `flash-source-var-audit`, `flash-input-gen` |
+| `flash/output_pro/FLASH物理量说明.md` | `flash-output-analysis`, `flash-data-extract`, `flash-source-var-audit` |
 | `skills/flash-scenario-setup/references/examples.md`（端到端示例） | `flash-scenario-setup`, `flash-input-gen`, `flash-newpara`, `flash-output-analysis`, `flash-run-deploy` |
 
 ## 与本仓外 skill 资产的关系
 
 | 位置 | 状态 |
 |---|---|
-| `temp/FLASH-Expert/`（上游 18 skill，gitignored） | flash-knowledge / flash-pitfalls / param_index 的吸收源；git pull 更新通道 |
+| `skills/flash-knowledge/upstream/FLASH-Expert/`（本地可选镜像，gitignored） | 上游 18 skill 全文；由 `scripts/03_git_publish/pull_flash_expert.py` 从远端浅克隆刷新，不随 git 分发 |
 | 用户级 `~/.workbuddy/skills/`（不随项目分发） | 部分内容已重写并入本仓 skills/（scenario-setup、flychk-history、hpc-fetch、data-extract、backup-verify）；对应条目以本仓为准 |
 | `layer3/flash` 工作副本（旧，2026-10-29） | flash-scenario-family 与 SNB reference 的素材源；以本仓 sandwich 为唯一事实源 |
 | 用户级 skills 副本：`Desktop/skills` 与 `.workbuddy - 副本/skills`（Windows 用户目录）（两者 diff 零差异） | 2026-11-06 吸收源：6 个新技能 + 4 处并入（见文首二次吸收说明）；原件保留为历史存档 |

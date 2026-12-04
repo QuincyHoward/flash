@@ -3,11 +3,11 @@ name: flash-knowledge
 description: FLASH 源码级知识导航（11 单元：laser/driver/grid/hydro/eos/radtrans/sourceterms/material/io/diffuse/multispecies 的物理原理、关键参数语义、典型坑）+ 方程↔源码对照反查（src_finding 文档组）。FLASH 物理/setup 标志/参数语义问答、"某方程在哪个源码文件实现"类反查时使用。触发词：laser 块、+ug 语义、mgd_meshgroups、EOS 表、MGD、radtrans、multispecies、diffuse 求解器、FLASH 参数是什么意思、源码反查、方程源码对照、源码定位、hy_uhd_unsplitUpdate、ed_traceRays、Spitzer 热导率源码。
 ---
 
-> 最后核对：2026-11-06 · commit 14e320f（skill 巡检：分工声明补齐）
+> 最后核对：2026-12-04 · commit 53e58a1（skill 巡检：分工声明补齐）
 > 分工：本 skill 管**源码级物理语义与实现原理**；官方 runtime 参数的权威定义/默认值/取值范围查询用 `flash-param-lookup`。
 
-> 上游：FLASH-Expert @ 25013c5（github.com/boxu-pku/FLASH-Expert，temp/ 浅克隆只读）
-> 本 skill 是导航索引；每节为 20 行级精华转写，全文见 references/ 或 temp/ 原文。
+> 上游：FLASH-Expert @ 25013c5（github.com/boxu-pku/FLASH-Expert，本地可选镜像，未随 git 分发）
+> 本 skill 是导航索引；每节为 20 行级精华转写，全文见 references/ 或本地镜像 `upstream/FLASH-Expert/`。
 
 # FLASH 源码级知识导航（11 单元）
 
@@ -158,8 +158,18 @@ description: FLASH 源码级知识导航（11 单元：laser/driver/grid/hydro/e
 
 > 源码树位置（仓外只读）：`<PhySimX 根>/simulation/flash/flash_src/FLASH4.8/FLASH4.8/source/`；各文档头部注记含 last_verified。
 
-## 上游原文获取
+## 本地全量上游镜像（可选，未随 git 分发）
 
-- 三大高频单元（laser/eos/hydro）knowledge 五件套已精选拷贝至本 skill `references/flash-{laser,eos,hydro}-knowledge/`。
-- 其余单元原文在 `temp/FLASH-Expert/skills/flash-<unit>/`（git pull 更新通道），需要时按单元读取 overview/params/internals/recipes/pitfalls 五件套。
-- 上游 commit 变更后重跑核对：`git -C temp/FLASH-Expert log -1 --format=%h`。
+- 路径：`upstream/FLASH-Expert/`；由 `scripts/03_git_publish/pull_flash_expert.py` 从远端浅克隆生成，删除 `.git`，已在 `.gitignore` 排除。
+- 目录不存在时仍按本 skill 的 11 单元精华与 `references/` 工作；需要全文时双击 `pull_flash_expert.bat` 或运行脚本刷新。
+- 镜像是上游只读参考；本仓自定义说明写在 `SKILL.md` / `references/`，不写进镜像。来源、commit 与许可见 `upstream/FLASH-Expert/UPSTREAM_MANIFEST.md`（仅供学术研究使用）。
+- 三大高频单元另有本仓精选：`references/flash-{laser,eos,hydro}-knowledge/`；方程源码对照入口为 `references/src_finding/`。
+
+| 层 | 上游 skill | 读取入口 |
+|---|---|---|
+| 知识层 11 | `flash-laser` `flash-driver` `flash-grid` `flash-hydro` `flash-eos` `flash-radtrans` `flash-sourceterms` `flash-material` `flash-io` `flash-diffuse` `flash-multispecies` | `upstream/FLASH-Expert/skills/<name>/SKILL.md` |
+| 工具层 5 | `flash-source-reader` `flash-pitfall-finder` `flash-param-query` `flash-manual-search` `flash-setup-builder` | 同上；pitfall/param/manual 全文在各自 `knowledge/` |
+| 操作层 2 | `flash-case-runner` `flash-result-analyzer` | 同上；运行/分析流程以本仓 `flash-run-deploy` / `flash-output-analysis` 为准 |
+
+进入任一上游 skill 后按 `SKILL.md → knowledge/overview.md → params.md → internals.md → recipes.md → pitfalls.md` 顺序读取；长文用 grep 定位，不整文件加载。
+刷新脚本：`python scripts/03_git_publish/pull_flash_expert.py`（`--from-local` 保留本地编辑，`--status` 查远端 HEAD，`--dry-run` 预演）。

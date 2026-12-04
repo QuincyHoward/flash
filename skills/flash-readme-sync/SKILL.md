@@ -3,7 +3,7 @@ name: flash-readme-sync
 description: 全仓 README.md 体系自底向上维护更新流程：盘点所有含 README 的目录 → 按目录深度自底向上（叶子先、父级后）逐个"先读代码、后更新文档"→ 空白 README 按 but 规范补写 → check_docs 门禁收尾。全仓文档巡检、README 更新、空白 README 补写、代码改动后同步文档时使用。触发词：更新 README、文档巡检、全仓文档、README 同步、空白 README、文档遍历、readme sync。
 ---
 
-> 最后核对：2026-11-06 · commit 20337b6
+> 最后核对：2026-12-04 · commit 53e58a1
 
 # 全仓 README.md 自底向上维护（flash-readme-sync）
 

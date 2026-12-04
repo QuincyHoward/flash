@@ -3,8 +3,8 @@ name: flash-pitfalls
 description: FLASH 报错→根因→修复速查库：编译期错误、运行期 abort、物理失真（崩塌/不守恒/辐射不生效）、静默失败。遇到报错信息或异常症状时先查此库。触发词：FLASH 报错、abort、DRIVER_ABORT、bad size、undefined symbol、Negative、崩塌、不守恒、静默失败。
 ---
 
-> 最后核对：2026-11-06 · commit 72f6428
-> 上游：FLASH-Expert @ 25013c5（flash-pitfall-finder 19 条实战报错库）
+> 最后核对：2026-12-04 · commit 53e58a1
+> 上游：FLASH-Expert @ 25013c5（flash-pitfall-finder 19 条；全文见本地可选镜像 `skills/flash-knowledge/upstream/FLASH-Expert/skills/flash-pitfall-finder/`）
 > 本仓条目来源：flash-scenario-setup / flash-scenario-family（条目只列要点，全文走对应 skill，避免漂移）
 
 # FLASH 报错速查库（报错/症状 → 根因 → 修法）
@@ -35,7 +35,7 @@ description: FLASH 报错→根因→修复速查库：编译期错误、运行�
 | `double free or corruption` → SIGABRT（XrayImaging side-on、演化态）[上游·已修复 2026-08-13] | gr_findNeghID NONEXISTENT 分支：level-1 无父块 / 父块不在本进程缓存 → 未初始化索引越界 → 堆损坏 | 源码补丁已入树（gr_findNeghID 双保险）；face-on 不触发，side-on 演化态（≥6 ns）必现；升级后再跑 |
 | `Invalid communicator ... MPI_COMM_NULL`（ROMIO Allreduce，长跑后期）[上游] | MPI-IO 集合写高频施压后内部通信子失效（2 rank 同时同错） | 可 restart 续跑；降低 plotfile 写频（见 D 表"每步一个 plotfile"）；详查上游 mpi-romio-null-comm-allreduce 条目 |
 | MPI 死锁（CPU 0% 挂起）/ `MPI_Recv: message truncated` [上游] | rank 分支不对称（仅 MASTER 内通信）、消息大小不匹配；或 FLASH 自己的 abort 经 MPI_ABORT 呈现 | 先看 abort 信息 `[routine]` 前缀定位真正单元；再查 MPI 分支对称性 |
-| `flash4` exit=1 且秒退 [本仓] | objdir 内 flash4 缺失或 flash.par 0 字节（编译/复制被中断） | 检查 objdir（FLASH 树内 LaserSlab_* 目录）flash4 存在 + par 非 0 字节；单独重跑恢复；`python -m flash.scenarios.core.runner --check-env` |
+| `flash4` exit=1 且秒退 [本仓] | objdir 内 flash4 缺失或 flash.par 0 字节（编译/复制被中断） | 检查 objdir（FLASH 树内 LaserSlab_* 目录）flash4 存在 + par 非 0 字节；单独重跑恢复；`python -m flash.flash_run.modes.runner --check-env` |
 | restart 后 `Restart requested but checkpoint not found` / 版本不匹配 / NXB 不一致 [上游] | setup 变了（NXB/物种/物理单元/几何）或版本不同 | restart 与原 run 的 setup 必须逐项一致；`io_checkBlockShape.F90:L39-L41` 强校验 NXB/NYB/NZB |
 
 ## C. 物理失真（不 abort 但结果错）

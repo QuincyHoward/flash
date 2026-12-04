@@ -3,7 +3,7 @@ name: flash-input-gen
 description: FLASH 仿真输入文件生成器全流程（input_gen v2.0 的 12 个 gen_* 子包）：一键 create_input_files 或逐个调用 gen_par/gen_config/gen_makefile/gen_sim_data/gen_sim_init/gen_sim_initblock/gen_eos_op/gen_shell_script/gen_checker 生成 8+ 种输入文件与运行脚本。生成新仿真输入文件、搭建新场景目录时使用。触发词：生成输入文件、create_input_files、ParGeneratorExtended、Config 生成、Makefile 生成、Simulation_initBlock、运行脚本、依赖检查、BeamConfig、GridBuilder。
 ---
 
-> 最后核对：2026-11-06 · commit 54a9f69
+> 最后核对：2026-12-04 · commit 53e58a1
 > 来源：用户级 flash-input-gen + input-gen-generator 技能吸收（API 已按本仓现行代码校正）
 
 # FLASH 标准输入文件生成（flash-input-gen）
