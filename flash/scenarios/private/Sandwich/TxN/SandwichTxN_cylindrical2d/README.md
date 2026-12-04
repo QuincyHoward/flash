@@ -1,5 +1,7 @@
 # SandwichTxN_cylindrical2d
 
+> 最后核对：2026-12-04 · commit 5970a5c
+
 二维柱坐标（R-Z + 3Din2D）CH/Si/CH 三明治靶四束 45° 斜入射场景，完全自包含。
 
 ## 几何与单位

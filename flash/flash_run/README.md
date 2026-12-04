@@ -1,6 +1,6 @@
 # flash_run — FLASH 仿真运行管理模块
 
-> 最后核对：2026-11-05 · commit 7e04857 · 维护规则：改动本目录下 .py 后必须同步本文模块表
+> 最后核对：2026-12-04 · commit 5970a5c · 维护规则：改动本目录下 .py 后必须同步本文模块表
 
 管理 FLASH 仿真在**四种执行目标**上的运行：本机（local）、本机 WSL（wsl）、超算远程（hpc-remote）、超算就地（hpc-insitu）。场景层只声明物理与策略，"在哪跑、怎么跑"由本模块统一裁决。
 
@@ -28,8 +28,8 @@ scenarios/  →  flash_run/  →  flash/_core/        （禁止反向依赖）
 | `modes/hpc_insitu.py` | 237 | hpc-insitu 执行体（就地 sbatch，**绝不 SSH 自连**） | `run_insitu()` |
 | `remote/session.py` | 719 | **全仓唯一 SSH**（动态路由 + paramiko/CLI 双后端） | `RemoteSession`（run/upload/download/exists/listdir/mkdir_p） |
 | `remote/executors.py` | 288 | 统一命令面（local/wsl/ssh/hpc 四 target 同构） | `make_executor` / `LocalExecutor` / `WslExecutor` / `SSHExecutor` |
-| `remote/slurm_control.py` | 322 | SLURM 操作唯一下沉点（场景层禁内联 squeue） | `submit()` / `job_state()` / `wait_for_job()` / `latest_job_by_name()` |
-| `remote/job_layout.py` | 427 | 超算作业**目录拓扑**（scratch/shared 分离）+ 资源规格 | `JobLayout` / `ResourceSpec` / `scratch_probe_script()` |
+| `remote/slurm_control.py` | 324 | SLURM 操作唯一下沉点（场景层禁内联 squeue） | `submit()` / `job_state()` / `wait_for_job()` / `latest_job_by_name()` |
+| `remote/job_layout.py` | 435 | 超算作业**目录拓扑**（scratch/shared 分离）+ 资源规格 | `JobLayout` / `ResourceSpec` / `scratch_probe_script()` |
 | `remote/job_scripts.py` | 271 | 作业体渲染（stage → build → run → archive） | `BuildSpec` / `RunSpec` / `render_job_body()` |
 | `remote/job_submit.py` | 224 | **通用提交服务**（渲染 → 落盘 → sbatch），不认识任何场景 | `JobRequest` / `render_job()` / `submit_job()` |
 | `remote/fetch_policy.py` | 139 | 产物回传选择**唯一入口**（chk-only 默认） | `select_fetch_files()` / `classify_names()` |
@@ -82,7 +82,7 @@ python -m flash.scenarios.core.entry.cli submit <场景> --dry-run         # 只
 
 ```bash
 python -m flash.flash_run.hpc status    [--job ID]      # squeue (+sacct)
-python -m flash.flash_run.hpc submit    --par x.par --nprocs 131 --account flash_ssh
+python -m flash.flash_run.hpc submit    --par x.par --nprocs 131 --credential flash_ssh
 python -m flash.flash_run.hpc cancel    --job ID
 python -m flash.flash_run.hpc wait      --job ID [--timeout 3600]
 python -m flash.flash_run.hpc download  --remote <dir> --local <dir> [--pattern "*.h5"]

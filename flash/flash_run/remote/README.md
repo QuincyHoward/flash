@@ -1,6 +1,6 @@
 # flash_run/remote — 远程超算层
 
-> 最后核对：2026-11-05 · commit 7e04857 · 维护规则：改动本目录下 .py 后必须同步本文模块表
+> 最后核对：2026-12-04 · commit 5970a5c · 维护规则：改动本目录下 .py 后必须同步本文模块表
 
 ## 1. 职责定位
 
@@ -13,8 +13,8 @@
 | `__init__.py` | 21 | 子包声明 | — |
 | `session.py` | 719 | ★ **RemoteSession 唯一实现**（ssh CLI / paramiko 双通道 + 动态路由）；15 个场景/框架消费方的唯一 SSH 底座 | `RemoteSession` |
 | `executors.py` | 288 | 统一命令执行器：local/wsl/ssh/hpc 四 target 共用唯一命令面 | `make_executor`、`CommandExecutor` 族 |
-| `slurm_control.py` | 322 | SLURM 作业控制薄层（三模式统一） | `submit`、`job_state`、`latest_job_by_name` |
-| `job_layout.py` | 427 | 超算作业**目录拓扑**与**资源规格**唯一实现点 | `JobLayout`、`ResourceSpec`、`resolve_layout` |
+| `slurm_control.py` | 324 | SLURM 作业控制薄层（三模式统一） | `submit`、`job_state`、`latest_job_by_name` |
+| `job_layout.py` | 435 | 超算作业**目录拓扑**与**资源规格**唯一实现点 | `JobLayout`、`ResourceSpec`、`resolve_layout` |
 | `job_scripts.py` | 271 | 超算作业体生成器（stage → build → run → archive） | `render_job_body` |
 | `job_submit.py` | 224 | 通用作业提交服务（不含场景信息） | `JobRequest`、`render_job`、`submit_job` |
 | `fetch_policy.py` | 139 | chk-only 下载策略——全场景唯一来源（plt 默认不回传） | `classify_names`、`pick_frames` |
@@ -78,6 +78,7 @@ with RemoteSession(credential_name="flash_ssh") as s:     # 路由自动实测�
 2. TCP 通 ≠ SSH 认证成功；默认超算账户 `flash_ssh`（第二账户 `flash_ssh_2`），凭据管理见 `_core/credentials`；
 3. `install_flash()` 在兼容壳中为占位实现，真实部署走 `job_scripts` 编译链；
 4. 作业监控用 `sacct`，需超算已装 SLURM。
+5. **墙钟约定**：`ResourceSpec.time_limit` 默认空字符串，此时不渲染 `#SBATCH --time`；禁止为省钱设置短 walltime，按集群上限/足够长时长设置，避免长时 FAC/物理仿真被 TIMEOUT。
 
 ## 7. 测试入口
 

@@ -1,6 +1,6 @@
 # scripts/03_git_publish — Git 推送 / 发版 / 手工 Git 速查
 
-> 最后核对：2026-11-15 · commit 6b565a0
+> 最后核对：2026-12-04 · commit 5970a5c
 
 **职责**：Gitee 推送与拉取、标签发版、PyPI 发布、远端文件体积统计；同时作为**手工 Git 操作**的指令速查入口（含「从 Gitee 删除文件/文件夹但保留本地」的完整流程）。
 
@@ -10,6 +10,7 @@
 |---|---|
 | `git_push.py` / `git_push.bat` | ★ 一键推送：自动提交 → 推 Gitee → 默认同步超算部署仓；带**删除护栏** |
 | `git_pull.py` / `git_pull.bat` | 一键拉取（ff-only，可 `--rebase` / `--stash`） |
+| `pull_flash_expert.py` / `pull_flash_expert.bat` | 一键刷新 FLASH-Expert 本地镜像：远端浅克隆到 `skills/flash-knowledge/upstream/FLASH-Expert/`，删除 `.git`，更新 manifest 与上游锚点；支持 `--from-local` / `--dry-run` / `--status` |
 | `_git_auth.py` | 认证统一入口：拼装 credential helper 参数 |
 | `_git_credential_helper.py` | credential helper 协议实现，只服务 gitee.com |
 | `git_size_report.py` / `.bat` | 经 Gitee API 拉取分支文件树 → 按大小统计写 xlsx |
@@ -193,5 +194,5 @@ git push origin master
 ## 5. 关联资源
 
 - 上级导航：[../README.md](../README.md)；钩子说明：[../git-hooks/README.md](../git-hooks/README.md)
-- 工作流：[docs/GIT_WORKFLOW.md](../../docs/GIT_WORKFLOW.md)；文档门禁：[../08_docs/check_docs.py](../08_docs/check_docs.py)
+- 工作流：[docs/others/GIT_WORKFLOW.md](../../docs/others/GIT_WORKFLOW.md)；文档门禁：[../08_docs/check_docs.py](../08_docs/check_docs.py)
 - 技能：`flash-git-publish`（推送/发版/403 排障）、`flash-backup-verify`（发布前备份）

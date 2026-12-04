@@ -1,11 +1,12 @@
 # FLASH 仿真使用指南
-> 最后核对：2026-11-05 · commit 7e04857
+> 最后核对：2026-12-04 · commit 5970a5c
 
 
 ## 概述
 
 FLASH 是高性能等离子体辐射流体力学仿真软件，广泛应用于 ICF 等领域。
 PhySimX 的 FLASH 模块提供完整的仿真工作流：一键安装 → 参数编辑 → 编译运行 → 结果分析。
+技能索引与 skill↔docs↔模块映射见 [`skills-map.md`](skills-map.md)；仓内 skill 编写规范见 [`../skills/README.md`](../skills/README.md)。
 
 ### 核心子模块 (v2.0+)
 
@@ -1006,4 +1007,4 @@ pip install paramiko
 - Git 配置 `core.autocrlf=input`, `core.eol=lf`
 - 所有文件已归一化为 LF (956 个 CRLF 文件已转换)
 
-详细规范参见 `docs/flash_operation_standard.md` 第 2 节，Git 工作流参见 `docs/GIT_WORKFLOW.md`。
+详细规范参见 `docs/flash_operation_standard.md` 第 2 节，Git 工作流参见 `docs/others/GIT_WORKFLOW.md`。

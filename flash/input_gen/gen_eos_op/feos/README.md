@@ -1,5 +1,7 @@
 # feos — FEOS 输入卡生成、运行与 .feos→cn4 转换
 
+> 最后核对：2026-12-04 · commit 5970a5c
+
 > FEOS 16.7（Dr. Steffen Faik，GPL v3）表生成工具的 Python 封装，结构镜像 `ionmix/`。
 > FEOS 只产 **EOS 表**（`.feos` 原生格式，P/E/S/F/Zbar，cgs+eV），**无不透明度**。
 
@@ -17,8 +19,7 @@ feos/
 │   └── FEOS用户指南.md  权威指南（v3.0：目录体系对齐 IONMIX用户指南，全 LaTeX 公式；§2 物理模型——QEOS/TF/Cowan/软球/Maxwell，源码+文献双依据）
 ├── Documents/           # 文献 PDF：Faik CPC 2018 原文、HEDP 2012 arXiv、PhD 答辩幻灯
 ├── outputfiles/
-│   ├── feos/            .feos 产物（<脚本名>/<basename>-<timestamp>/）
-│   └── cn4/             转换出的 .cn4
+│   └── feos/            .feos 产物与转换出的 .cn4（<脚本名>/<basename>/）
 └── src/FEOS/            vendored 源码（Code/ + EOS-Data/ + Documents/；.gitignore 排除）
 ```
 

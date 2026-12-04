@@ -1,5 +1,7 @@
 # InterfaceEvolution — SandwichTxN 关键界面随时间演化分析
 
+> 最后核对：2026-12-04 · commit 5970a5c
+
 > 生成: 2026-11-11 · run 000002 · 判据来源: `flash/output_pro/FLASH物理量说明.md` §3
 
 **一句话职责**: 从 chk 帧序列提取临界密度面 x_c、烧蚀前沿 x_a、冲击波阵面 x_s

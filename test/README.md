@@ -31,4 +31,4 @@ pytest test/ -q  # 仅本目录
 
 ## 关联资源
 
-- `flash/input_gen/test/`（input_gen 单测）、`flash/output_pro/test/`（输出处理单测）、`docs/GIT_WORKFLOW.md`（测试分层策略）
+- `flash/input_gen/test/`（input_gen 单测）、`flash/output_pro/test/`（输出处理单测）、`docs/others/GIT_WORKFLOW.md`（测试分层策略）

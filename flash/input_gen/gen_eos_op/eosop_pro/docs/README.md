@@ -1,6 +1,6 @@
 # eosop_pro 文档索引
 
-> 最后核对：2026-11-15 · 正式文档位于 docs/ 根（原 temp_docs/ 已于 2026-11-15 整合至根目录并删除）
+> 最后核对：2026-12-04 · commit 5970a5c（正式文档位于 docs/ 根；原 temp_docs/ 已整合至根目录）
 
 ## 正式文档（13 篇）
 
@@ -41,7 +41,7 @@
 > **下游**：`convert-all` 写出 992 个 h5 / 335.3 MiB / 0 失败
 > **测试**：`all tests passed`（2026-11-15 复跑，无回归；套件构成见 [01 总览](01_总览.md)）
 > **产物跟测试走**：各 step 文件夹内 `_out/`（图/cn4 产物/test_log.txt，已 gitignore）
-> **统一绘图模块**：`plotting/gridmap.py` —— 任意族 ParsedTable 批量出图 +
+> **统一绘图模块**：`plotting/qa/gridmap.py` —— 任意族 ParsedTable 批量出图 +
 > `_report.txt` 核查报告（网格点/物理意义/单位/认证标记）；**标记规约**
 > （2026-09-15 第二次裁定：**标记只有 `uk`/`uv` 两个**）：`uk` = 无来源
 > 确认（无可指认的文献/文档/文件内声明）、`uv` = 未人工核查；有源且
@@ -135,7 +135,7 @@ eosop_pro\scripts\env_setup.bat      :: 建 venv 装依赖
 eosop_pro\scripts\run_all.bat        :: 全流程 9 步（含测试）
 ```
 
-单步：`01_extract_docs.bat` … `09_infer_unknown.bat`（双击即可）。
+单步：`01_extract_docs.bat` … `10_prune_reports.bat`（双击即可）。
 
 ---
 

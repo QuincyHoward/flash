@@ -1,5 +1,7 @@
 # SandwichTxN_cartesian2d_one
 
+> 最后核对：2026-12-04 · commit 5970a5c
+
 二维笛卡尔 CH/Si/CH 三明治靶每侧单束（共 2 束）正入射场景，完全自包含。
 
 ## 几何与单位

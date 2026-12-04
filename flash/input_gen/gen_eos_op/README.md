@@ -1,6 +1,6 @@
 # gen_eos_op — EOS/Opacity 数据生成器与子体系
 
-> 最后核对：2026-11-15（eosop_pro docs 整合 temp_docs → docs/ 根；feos_native 布局定案） · 维护规则：改动 generator.py 注册表后必须同步 §4 材料表
+> 最后核对：2026-12-04 · commit 5970a5c（eosop_pro docs 整合 temp_docs → docs/ 根；feos_native 布局定案） · 维护规则：改动 generator.py 注册表后必须同步 §4 材料表
 
 各种元素信息链接：[元素周期表](https://ptable.com/?lang=zh-hans#%E6%80%A7%E8%B4%A8)
 
@@ -31,7 +31,7 @@ g.list_discovered_files()                      # 磁盘全部 .cn4（含未注�
 
 ## 3. 数据目录现状（2026-11-05 实测）
 
-`eos_op_data/Gen_eos_op_data/` 下 **6 个子目录、10 个 `.cn4`**（原始 FLASH 随包表目录 `FLASH_eos_op_data/` 与 `Others_data/` 已不在本工作区）：
+`eos_op_data/Gen_eos_op_data/` 下 **13 个子目录、15 个 `.cn4`**（2026-12 实测；原始 FLASH 随包表目录 `FLASH_eos_op_data/` 与 `Others_data/` 已不在本工作区）：
 
 | 子目录 | 内容 |
 |---|---|
@@ -42,11 +42,11 @@ g.list_discovered_files()                      # 磁盘全部 .cn4（含未注�
 | `Z79_1.00-20261009_1256/` | 金（ngrups=10） |
 | `badger_qc/` | BADGER-TOPS/QC 五表：He/CH-BADGER-TOPS-Final、CH-QC-1-001、Ti/V-BADGER-TOPS |
 
-## 4. 材料注册表（25 条，2026-11-05 实测可用 9 条）
+## 4. 材料注册表（28 条，2026-12 实测可用 12 条）
 
 > 注册表 filename 已于 2026-11-05 与磁盘对齐（badger 系扁平化入 `badger_qc/`、Au 表入时间戳目录）。**注册但文件暂缺**的条目保留在表中（文件就绪即自动恢复可用）。
 
-### 可用（9）
+### 可用（9 条常用 + 3 条 10 群表）
 
 | 规范名 | .cn4 文件（相对 eos_op_data/） | 常用别名 | 说明 |
 |---|---|---|---|
@@ -69,7 +69,7 @@ g.list_discovered_files()                      # 磁盘全部 .cn4（含未注�
 | `au_ionmix_2026` | `Others_data/Au/Z79_1.00-20261009_1131.cn4` | 1131 时间戳版本不在库 |
 | `au_badger` / `au_badger_ch` / `gold_hires` | `Gen_eos_op_data/Au-imx-ForcedRepair[…]/…`、`Au-imx/…` | Au 系其余表未就绪 |
 
-> 未注册但可自动发现：磁盘上全部 10 个 `.cn4`（按 stem/容错形式命中，无语义别名）。
+> 可用表共 12 条：除下表 9 条常用表外，另有 `he_10g` / `ch_10g` / `au_10g` 三个 10 群表（以 `generator.py` 注册为准）。未注册但可自动发现：磁盘上全部 `.cn4`（按 stem/容错形式命中，无语义别名）。
 
 ## 5. 辐射能群（grupbd）与规格
 

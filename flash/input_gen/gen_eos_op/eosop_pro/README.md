@@ -1,6 +1,6 @@
 # eosop_pro
 
-> 最后核对：2026-11-14 · commit ba2981e（其后含深度功能树重组，以代码为准） · 维护规则：改动 eosop_pro/ 代码后同步本文模块要点
+> 最后核对：2026-12-04 · commit 5970a5c（其后含深度功能树重组，以代码为准） · 维护规则：改动 eosop_pro/ 代码后同步本文模块要点
 
 
 > `Multi1D++Portable20241128/matter++` 的物质数据（EOS / 不透明度 / Z̄ / NLTE /
@@ -19,7 +19,7 @@
 | **问题文件** | **0** |
 | 闸口 | `已解析 + 已跳过 == 文件总数` ✅ |
 | 交叉验证 | `identify` 比对 → `conflict` **0** |
-| 测试 | **54 文件 / 691 测试全绿**（零依赖运行器 `test/run_all.py`） |
+| 测试 | **55 文件 / 691 测试全绿**（零依赖运行器 `test/run_all.py`） |
 | 格式族 | 6 大族 / 16 个解析器 |
 
 ---
@@ -34,7 +34,7 @@ scripts\env_setup.bat
 scripts\run_all.bat
 ```
 
-单步启动器（双击即可）：`scripts\01_extract_docs.bat` … `scripts\09_infer_unknown.bat`。
+单步启动器（双击即可）：`scripts\01_extract_docs.bat` … `scripts\10_prune_reports.bat`。
 
 命令行等价（**唯一 CLI 入口**：`python -m eosop_pro.pipeline.cli`）：
 
@@ -95,7 +95,7 @@ eosop_pro/                 包根 = 项目根（扁平化布局）
 ├─ pipeline/                编排层：batch.py（批处理）+ cli.py（唯一 CLI 入口）
 ├─ ops/                     运行维护：reporting（报告写出）/ prune（保留策略）
 ├─ scripts/                 10 个薄包装 py + 12 个双击 bat
-├─ test/                    54 个测试文件（零依赖运行器 run_all.py）
+├─ test/                    55 个测试文件（零依赖运行器 run_all.py）
 ├─ docs/                    文档索引 README + 13 篇正式文档 + archive/
 └─ outputs/                 h5 / plots / reports / logs（gitignore）
 ```

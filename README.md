@@ -1,5 +1,7 @@
 # flash-sim — FLASH 等离子体辐射流体力学仿真 Python 接口
 
+> 最后核对：2026-12-04 · commit 5970a5c
+
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
 [![FLASH: Separate License](https://img.shields.io/badge/FLASH-Separate_License-orange.svg)](https://flash.rochester.edu)
@@ -103,15 +105,15 @@ output = engine.run()  # 自动编译→运行→插值→输出
 （.gitignore 排除，同 output_pro 的 inputfiles/ 模式）。引擎
 `FlashSimulatorEngine.run()` 运行前调用场景 `ensure_sim_input()` 自动补齐
 （ch_center 由 `gen_flash_inputs.py` 经 input_gen 包生成），干净克隆/发布环境
-开箱即用；也可单独运行 `python flash/scenarios/public/center_evolution/ch_center/gen_flash_inputs.py`
+开箱即用；也可单独运行 `python flash/scenarios/public/LaserCompression_twoside/center_evolution/ch_center/gen_flash_inputs.py`
 （`--check` 仅检查 / `--force` 强制重生成）。
 
 详见 [`scenarios/README.md`](flash/scenarios/README.md)。
 
 **参考场景文档**:
 
-- [`center_evolution/ch_center/`](flash/scenarios/public/center_evolution/ch_center/) — CH 靶中心演化：物理设置、五种执行模式使用指南与参数切换、输入重建（[README](flash/scenarios/public/center_evolution/ch_center/README.md)）
-- [`center_evolution/ch_center/modes_test/`](flash/scenarios/public/center_evolution/ch_center/modes_test/) — 多执行模式测试框架：五路径（win-wsl / wsl-wsl / win-hpc / wsl-hpc / hpc-insitu）同算例 dens/nele 对比（[README](flash/scenarios/public/center_evolution/ch_center/modes_test/README.md)）
+- [`center_evolution/ch_center/`](flash/scenarios/public/LaserCompression_twoside/center_evolution/ch_center/) — CH 靶中心演化：物理设置、五种执行模式使用指南与参数切换、输入重建（[README](flash/scenarios/public/LaserCompression_twoside/center_evolution/ch_center/README.md)）
+- [`center_evolution/ch_center/modes_test/`](flash/scenarios/public/LaserCompression_twoside/center_evolution/ch_center/modes_test/) — 多执行模式测试框架：五路径（win-wsl / wsl-wsl / win-hpc / wsl-hpc / hpc-insitu）同算例 dens/nele 对比（[README](flash/scenarios/public/LaserCompression_twoside/center_evolution/ch_center/modes_test/README.md)）
 
 **公开场景统一入口**（三个场景，缺省 `--mode auto` 平台自适应）：
 
@@ -478,7 +480,7 @@ python start_flash.py --no-tests# 只装环境
 
 **② `laserslab1d_local_custom.py` — LaserSlab 1D 场景仿真（超算 / 本地 WSL 双模式）**
 
-`flash/scenarios/public/center_evolution/ch_center/` 下的可配置一维对称域 LaserSlab 仿真：CH 靶居中、两侧真空、两束 351nm 激光相向入射。自动完成：生成 FLASH 输入文件 → 运行（超算 SLURM 或本地 WSL）→ HDF5 分析 → 输出 PNG。
+`flash/scenarios/public/LaserCompression_twoside/center_evolution/ch_center/` 下的可配置一维对称域 LaserSlab 仿真：CH 靶居中、两侧真空、两束 351nm 激光相向入射。自动完成：生成 FLASH 输入文件 → 运行（超算 SLURM 或本地 WSL）→ HDF5 分析 → 输出 PNG。
 
 ```bash
 # ★ 推荐入口（2026-10-24）：统一 CLI，--mode 默认 auto（平台自适应）
@@ -492,7 +494,7 @@ python -m flash.scenarios.core.entry.cli list                     # 列出可执
 #   模式只能由环境变量指定，传 --mode 会被忽略）
 set FLASH_RUN_MODE=hpc-insitu       # Windows CMD
 export FLASH_RUN_MODE=hpc-insitu    # bash
-.venv-win\Scripts\python.exe flash\scenarios\center_evolution\ch_center\laserslab1d_local_custom.py
+.venv-win\Scripts\python.exe flash\scenarios\public\LaserCompression_twoside\center_evolution\ch_center\laserslab1d_local_custom.py
 ```
 
 - 运行模式：**`auto`（默认，平台自适应）** / `local` / `wsl` / `hpc-remote` / `hpc-insitu`；
@@ -511,9 +513,9 @@ export FLASH_RUN_MODE=hpc-insitu    # bash
   ★ 干净克隆 / 离线机**没有** `credentials.enc`，第2 步读不到 ⇒ 会误指向
   `~/hello/...` 而报 `FLASH_HOME not found`；第 3 步的自动扫描正是为此准备的。
   需要强制指定时：`export FLASH_SIM_USER_DIR=QC`。
-- **必须文件自动生成（自愈）**：仓库不发布 `.par/Makefile/Config/F90/run 脚本/cn4` 等生成文件（`flash_input/` 被 .gitignore 排除，同 output_pro 的 inputfiles/ 模式）。脚本执行时先经 `gen_checker` 检查 7 项 FLASH 仿真必须文件，**缺失则自动调用 input_gen 包生成**，已就绪则直接下一步。也可单独运行 `python flash/scenarios/public/center_evolution/ch_center/gen_flash_inputs.py`（`--check` 仅检查 / `--force` 强制重生成）生成/检查输入文件
+- **必须文件自动生成（自愈）**：仓库不发布 `.par/Makefile/Config/F90/run 脚本/cn4` 等生成文件（`flash_input/` 被 .gitignore 排除，同 output_pro 的 inputfiles/ 模式）。脚本执行时先经 `gen_checker` 检查 7 项 FLASH 仿真必须文件，**缺失则自动调用 input_gen 包生成**，已就绪则直接下一步。也可单独运行 `python flash/scenarios/public/LaserCompression_twoside/center_evolution/ch_center/gen_flash_inputs.py`（`--check` 仅检查 / `--force` 强制重生成）生成/检查输入文件
 - EOS 表：cn4 源文件存放于 `flash/input_gen/gen_eos_op/eos_op_data/Gen_eos_op_data/`（`ch_mix` / `helium_hires` 等自研 ionmix 表随仓库分发），由 `EOSOpacityGenerator` 复制到 `flash_input/`
-- 输出：`flash/scenarios/public/center_evolution/ch_center/flash_output/plots/{dens,tele,trad}_hpc.png`（超算）/ `{dens,tele,trad}_wsl.png`（本地 WSL）
+- 输出：`flash/scenarios/public/LaserCompression_twoside/center_evolution/ch_center/flash_output/plots/{dens,tele,trad}_hpc.png`（超算）/ `{dens,tele,trad}_wsl.png`（本地 WSL）
 
 ### 1. 场景系统 — 即插即用（推荐）
 
@@ -882,16 +884,16 @@ python -m build
 | `README.md` | **本文档** — 项目概述与快速入门 |
 | `AGENTS.md` | **Agent 入口索引** — 各类 Agent（Codex/Claude Code/OpenCode/WorkBuddy…）的技能索引与分工声明 |
 | `CLAUDE.md` | Claude Code 桥接（首行 `@AGENTS.md` 导入） |
-| `skills编写计划.md` | Agent skills 仓库化的计划与实施记录（Phase 0–3 已完成） |
+| `docs/others/skills编写计划.md` | Agent skills 仓库化的计划与实施记录（Phase 0–3 已完成） |
 | `scenarios/README.md` | **场景系统使用指南** — 即插即用仿真入口 |
 | `docs/README.md` | FLASH 仿真使用指南（详细版，含所有子模块 API） |
 | `docs/flash_operation_standard.md` | 仿真操作规范（绘图语言/行尾格式/运行流程） |
 | `docs/flash_simulation_execution_knowledge.md` | 仿真执行知识库（LaserSlab 变体/SLURM/HDF5 复合类型） |
 | `docs/par_format_guide.md` | `.par` 排版规范 |
-| `docs/GIT_WORKFLOW.md` | Git 工作流与测试分层策略 |
-| `docs/VERSIONING.md` | 版本号命名协议 (SemVer) |
+| `docs/others/GIT_WORKFLOW.md` | Git 工作流与测试分层策略 |
+| `docs/others/VERSIONING.md` | 版本号命名协议 (SemVer) |
 | `docs/skills-map.md` | 技能 ↔ 文档 ↔ Python 模块三向索引 |
-| `docs/reference/param_index_flash48.md` | FLASH 4.8 高频参数索引（~150 条，含 setup 相关性） |
+| `docs/param_index_flash48.md` | FLASH 4.8 高频参数索引（~150 条，含 setup 相关性） |
 
 ### 文档体系索引（2026-11-05 重建，各目录均含「最后核对」元信息）
 
@@ -918,7 +920,7 @@ python -m build
 
 ### Skills（Agent 技能库，多 Agent 通用，随 git 分发）
 
-> 2026-11-06 起，Agent skills 沉淀到仓库级 `skills/`（13 个，统一 `flash-` 前缀），
+> 2026-11-06 起，Agent skills 沉淀到仓库级 `skills/`（26 个，统一 `flash-` 前缀），
 > 是**唯一事实源**。编写规范、SKILL.md 模板见 `skills/README.md`；
 > 技能索引与分工声明见根 `AGENTS.md`；skill ↔ docs ↔ 模块三向映射见 `docs/skills-map.md`。
 
@@ -936,9 +938,9 @@ python -m build
 | 类别 | Skill |
 |---|---|
 | 入口 | `flash-sim-overview`（含「意图→技能→模块」路由矩阵） |
-| 操作型 | `flash-scenario-setup`（SNB/FL-SH 场景·dtmax·分享合规）· `flash-scenario-family`（家族派生·cn4 核查·关辐射变体）· `flash-input-gen`（输入文件全流程生成）· `flash-newpara`（新参数/多区密度剖面）· `flash-par-gen`（.par 排版规范）· `flash-grid-refine-constraint`（AMR 细化约束）· `flash-run-deploy`（三模式·超算部署）· `flash-output-analysis`（HDF5·x-t 图纪律）· `flash-eos-op`（IONMIX cn4/cnr）· `flash-flychk-history`（FLASH→FLYCHK）· `flash-hpc-fetch`（超算取数）· `flash-data-extract`（纯 h5py 提取）· `flash-backup-verify`（备份验证）· `flash-readme-sync`（全仓 README 巡检） |
+| 操作型 | `flash-scenario-setup`（SNB/FL-SH 场景·dtmax·分享合规）· `flash-scenario-family`（家族派生·cn4 核查·关辐射变体）· `flash-input-gen`（输入文件全流程生成）· `flash-newpara`（新参数/多区密度剖面）· `flash-par-gen`（.par 排版规范）· `flash-grid-refine-constraint`（AMR 细化约束）· `flash-run-deploy`（三模式·超算部署）· `flash-output-analysis`（HDF5·x-t 图纪律）· `flash-eos-op`（IONMIX cn4/cnr）· `flash-ionmix-gen`（IONMIX 输入生成与 cn4 产出）· `flash-flychk-history`（FLASH→FLYCHK）· `flash-hpc-fetch`（超算取数）· `flash-data-extract`（纯 h5py 提取）· `flash-backup-verify`（备份验证）· `flash-readme-sync`（全仓 README 巡检）· `flash-git-publish`（推送/发版/403 排障）· `flash-source-var-audit`（源码核查与新增物理量审计） |
 | 知识型 | `flash-knowledge`（FLASH 11 单元源码级知识导航 + src_finding 方程↔源码对照，吸收自上游 FLASH-Expert @ 25013c5）· `flash-pitfalls`（报错→根因→修复速查，38 条）· `flash-param-lookup`（联网查官方 rpDoc 参数定义，4050 参数离线索引） |
-| 通用工程 | `flash-code-refactor-safe`（安全重构）· `flash-code-execute-verify`（代码级执行验证）· `flash-token-budget`（token 节约纪律）· `flash-skill-sync`（全体系 skill 巡检维护） |
+| 通用工程 | `flash-code-refactor-safe`（安全重构）· `flash-code-execute-verify`（代码级执行验证）· `flash-token-budget`（token 节约纪律）· `flash-credential-audit`（凭据体系审计）· `flash-skill-sync`（全体系 skill 巡检维护） |
 
 **用户级 skill 已 deprecated（2026-11-06）**：以下 `~/.workbuddy/skills/` 技能内容已并入仓内
 对应 skill（SKILL.md 头部有 DEPRECATED 横幅），请改用仓库级版本：
@@ -972,12 +974,12 @@ flash/flash_src/
 └── FLASH_one_click_install.sh   # 一键编译安装脚本（随仓库分发）
 ```
 
-### 2. IONMIX 相关源码 — `flash/input_gen/gen_eos_op/ionmix/ionmix/src/Ionmix_run/`
+### 2. IONMIX 相关源码 — `flash/input_gen/gen_eos_op/ionmix/src/ionmix/`
 
 IONMIX 物性生成程序源码、示例输入/输出与参考文献（许可限制，不随仓库分发）：
 
 ```
-.../ionmix/ionmix/src/Ionmix/
+.../ionmix/src/ionmix/
 ├── abjt_03.f                    # IONMIX 主源码（Fortran）
 ├── abjt_03                      # 编译产物（可执行）
 ├── CH-QC-1-001.cn4              # CH 材料 EOS/不透明度数据表
@@ -990,7 +992,7 @@ IONMIX 物性生成程序源码、示例输入/输出与参考文献（许可限
 └── _init_.py                    # Python 包标记
 ```
 
-> 同级还有 `Ionmix_run/`（运行工作目录），同样被忽略。
+> 同级还有 `ionmix_run/`（运行工作目录），同样被忽略。
 
 ### 3. Multi1D++ 软件 — `flash/input_gen/gen_eos_op/src/`
 
@@ -1084,13 +1086,13 @@ flash-sim 的 Python 代码以 Apache 2.0 许可，但其商用须遵守所有�
 ### 第三方致谢：FLASH-Expert（AI 知识库）
 
 本仓库 `skills/flash-knowledge`（FLASH 源码级知识导航）、`skills/flash-pitfalls`（报错速查库）及
-`docs/reference/param_index_flash48.md`（FLASH 4.8 参数索引）的部分内容，整理/转写自
+`docs/param_index_flash48.md`（FLASH 4.8 参数索引）的部分内容，整理/转写自
 **FLASH-Expert** 项目——由 **xubo（boxu-pku，北京大学）** 开发的 FLASH 4.8 多 harness AI 专家
 skill 系统（知识层 11 单元 + 工具层 5 + 操作层 2）。特此致谢！
 
 - 上游仓库：<https://github.com/boxu-pku/FLASH-Expert>
-- 本仓吸收基准：上游 commit `25013c5`（2026-11-06 收纳，各产物头部均有「上游：FLASH-Expert @ 25013c5」标注）
-- 使用说明：上游原文以浅克隆形式存放于 `temp/FLASH-Expert/`（不入 git），仅作本机更新通道；吸收产物为精华转写并保留源码锚点，未整体再分发原文
+- 本仓吸收基准：上游 commit `25013c5`（锚点由 `scripts/03_git_publish/pull_flash_expert.py` 自动维护）
+- 使用说明：上游全文可在本地按需拉取到 `skills/flash-knowledge/upstream/FLASH-Expert/`（浅克隆、删除 `.git`、已 gitignore，不随 git 分发）；本仓 `skills/flash-knowledge` 与 references 是精华转写并保留源码锚点
 - 上游许可：**仅供学术研究使用**；FLASH 4.8 本身遵循 [FLASH Code License](https://flash.uchicago.edu/site/license/)。使用本仓上述 skill 的出版物，建议同时致谢 FLASH-Expert 作者
 
 © 2026 PhySimX Contributors. Apache 2.0 License.
@@ -1316,7 +1318,7 @@ python -m flash.scenarios.core.entry.cli list
 # the mode can only be set via the environment variable (a `--mode` flag is ignored):
 export FLASH_RUN_MODE=hpc-insitu      # bash
 set FLASH_RUN_MODE=hpc-insitu         # Windows CMD
-.venv-win\Scripts\python.exe flash\scenarios\center_evolution\ch_center\laserslab1d_local_custom.py
+.venv-win\Scripts\python.exe flash\scenarios\public\LaserCompression_twoside\center_evolution\ch_center\laserslab1d_local_custom.py
 ```
 
 **Execution targets** (`EXEC_TARGETS`, 2026-10-24): `local` | `wsl` | `hpc-remote` | `hpc-insitu`
@@ -1350,18 +1352,18 @@ Virtual-environment lookup lives in **one** place
   execution-target decision table, username rules (never hardcode —
   `FLASH_SIM_USER_DIR` > credential store > default `hello`), and the
   engineering rules learned from real failures;
-- [`flash/scenarios/public/center_evolution/ch_center/README.md`](flash/scenarios/public/center_evolution/ch_center/README.md) — reference
+- [`flash/scenarios/public/LaserCompression_twoside/center_evolution/ch_center/README.md`](flash/scenarios/public/LaserCompression_twoside/center_evolution/ch_center/README.md) — reference
   scenario: physics setup, five execution modes with parameter switching,
   input regeneration;
-- [`flash/scenarios/public/center_evolution/ch_center/modes_test/`](flash/scenarios/public/center_evolution/ch_center/modes_test/) — same-case
+- [`flash/scenarios/public/LaserCompression_twoside/center_evolution/ch_center/modes_test/`](flash/scenarios/public/LaserCompression_twoside/center_evolution/ch_center/modes_test/) — same-case
   cross-mode comparison harness (`win-wsl` / `wsl-wsl` / `win-hpc` /
   `wsl-hpc` / `hpc-insitu`) with dens/nele evolution analysis.
 
 Generate scenario input files explicitly (optional; normally auto-generated):
 
 ```bash
-python flash/scenarios/public/center_evolution/ch_center/gen_flash_inputs.py --check   # 0=ready / 1=missing
-python flash/scenarios/public/center_evolution/ch_center/gen_flash_inputs.py --force   # regenerate all
+python flash/scenarios/public/LaserCompression_twoside/center_evolution/ch_center/gen_flash_inputs.py --check   # 0=ready / 1=missing
+python flash/scenarios/public/LaserCompression_twoside/center_evolution/ch_center/gen_flash_inputs.py --force   # regenerate all
 ```
 
 Environment self-check (usable as a gate — non-zero exit on findings):
