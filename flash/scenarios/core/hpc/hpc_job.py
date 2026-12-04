@@ -69,7 +69,7 @@ class SceneHpcJob:
         flash_unit: FLASH 场景单元名；``{run_id}`` 会被替换。
         par_file: par 文件名。
         setup_extra: 该场景**额外**的 setup 参数（追加在公共基线之后）。
-        ntasks: 默认 MPI rank 数（必须 ≤ nblockx）。
+        ntasks: 运行行 `srun -n <rank>` 的 MPI rank 数（不写入 sbatch；sbatch 只申请 --nodes）。
         time_limit: 默认墙钟上限。
         setup_common: 公共 setup 基线（None = ``SETUP_COMMON``）。
             ★ 特殊装置（如 FLASHSNB +ug 均匀网格）的参数集与公共基线
@@ -77,7 +77,8 @@ class SceneHpcJob:
         flash_home_default: FLASH 根默认值（含 $HOME，提交前解析）。
         launcher: 运行期启动器（``srun`` 走 SLURM PMI；``mpiexec`` 走
             自带 bootstrap —— FLASHSNB/NC-E 实测铁律，见 SNBOneCH_ml）。
-        nodes: 默认节点数（ntasks 超单节点核数时必须 >1）。
+        nodes: sbatch 申请的节点数。
+        tasks_per_node: sbatch --ntasks-per-node；按满节点申请 CPU（NC-E 通常 48）。
         archive_patterns: 归档回共享盘的文件名 glob。
         gen_mode: 输入生成方式：
             ``"remote"``       = 登录节点跑 gen_script（公开场景，树自包含）；
@@ -102,6 +103,7 @@ class SceneHpcJob:
     flash_home_default: str = "$HOME/QC/FLASH/FLASH4.8"
     launcher: str = "srun"
     nodes: int = 1
+    tasks_per_node: int = 48
     archive_patterns: Sequence[str] = ("*chk*",)
     gen_mode: str = "remote"
     gen_args: Sequence[str] = ("--force",)
@@ -167,7 +169,7 @@ def list_scene_hpc_jobs() -> Sequence[SceneHpcJob]:
 _HPC_MANIFEST_FIELDS = (
     "input_rel_dir", "gen_script", "flash_unit", "par_file", "setup_extra",
     "ntasks", "time_limit", "setup_common", "flash_home_default", "launcher",
-    "nodes", "archive_patterns", "gen_mode", "gen_args", "pre_build_targets",
+    "nodes", "tasks_per_node", "archive_patterns", "gen_mode", "gen_args", "pre_build_targets",
     "make_jobs_max", "env_profile",
 )
 

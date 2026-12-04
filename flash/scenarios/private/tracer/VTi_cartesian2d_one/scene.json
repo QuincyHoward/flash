@@ -1,0 +1,53 @@
+{
+  "kind": "engine",
+  "description": "VTiOld2 二维笛卡尔派生：x=[-300,75]um 激光/层堆叠，y=[-600,600]um 平顶光斑 r=500um，单束正入射，82 点强度按光斑面积换成功率",
+  "module": ".vti_cartesian2d_one",
+  "attr": "scenario",
+  "name": "VTi_cartesian2d_one",
+  "sim_name": "vti_cartesian2d_one",
+  "basenm": "lasslab_",
+  "hpc": {
+    "input_rel_dir": "./sim_input",
+    "gen_script": "./vti_cartesian2d_one.py",
+    "flash_unit": "QC/grid_rede",
+    "par_file": "vti_cartesian2d_one.par",
+    "setup_common": [
+      "-2d",
+      "+cartesian",
+      "-nxb=32",
+      "-nyb=16",
+      "-maxblocks=4096",
+      "+hdf5typeio",
+      "species=cham,targ,shld,samp",
+      "+mtmmmt",
+      "+laser",
+      "+uhd3t",
+      "+mgd",
+      "mgd_meshgroups=10"
+    ],
+    "setup_extra": [
+      "ed_maxBeams=1",
+      "ed_maxPulseSections=300"
+    ],
+    "ntasks": 96,
+    "time_limit": "UNLIMITED",
+    "flash_home_default": "$HOME/QC/FLASH/FLASH4.8",
+    "launcher": "srun",
+    "nodes": 2,
+    "tasks_per_node": 48,
+    "archive_patterns": [
+      "*chk*",
+      "*plt*",
+      "*.out",
+      "*.log"
+    ],
+    "gen_mode": "local_upload",
+    "gen_args": [
+      "gen",
+      "--force",
+      "--tmax",
+      "1e-13"
+    ],
+    "env_profile": "nce_qc_flash_sim"
+  }
+}

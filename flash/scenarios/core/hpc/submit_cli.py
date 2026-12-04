@@ -102,7 +102,7 @@ def build_env_block(profile: str, flash_home: str) -> str:
 
 
 def build_request(scene: str, run_id: str, ntasks: int, nodes: int,
-                  cpus_per_task: int, time_limit: str, mem_per_node: str,
+                  tasks_per_node: int, cpus_per_task: int, time_limit: str, mem_per_node: str,
                   account: str, partition: str, flash_home: str,
                   shared_root: str, scratch_root: str, scratch_prefix: str,
                   launcher: str = "srun"):
@@ -124,6 +124,7 @@ def build_request(scene: str, run_id: str, ntasks: int, nodes: int,
     )
     resource = ResourceSpec(
         nodes=nodes,
+        tasks_per_node=tasks_per_node,
         ntasks=ntasks,
         cpus_per_task=cpus_per_task,
         time_limit=time_limit,
@@ -141,6 +142,7 @@ def build_request(scene: str, run_id: str, ntasks: int, nodes: int,
         source_dir=f"{shared_root}/{decl.input_rel_dir}",
         layout=layout,
         resource=resource,
+        tasks_per_node=tasks_per_node,
         ntasks=ntasks,
         env_block=env_block,
         launcher=launcher,
@@ -257,9 +259,11 @@ def main(argv: Optional[list] = None) -> int:
     ap.add_argument("scene")
     ap.add_argument("--run-id", default="000001")
     ap.add_argument("--ntasks", type=int, default=None,
-                    help="MPI rank 数（默认取场景声明；必须 ≤ nblockx）")
+                    help="运行行 srun -n 的 MPI rank 数（默认取场景声明；不写入 sbatch）")
     ap.add_argument("--nodes", type=int, default=None,
-                    help="节点数（默认取场景声明）")
+                    help="sbatch 申请的节点数（默认取场景声明）")
+    ap.add_argument("--tasks-per-node", type=int, default=None,
+                    help="sbatch --ntasks-per-node；按满节点申请 CPU（默认取场景声明，通常 48）")
     ap.add_argument("--launcher", default=None,
                     help="运行期启动器（默认取场景声明: srun/mpiexec）")
     ap.add_argument("--cpus-per-task", type=int, default=1)
@@ -278,6 +282,8 @@ def main(argv: Optional[list] = None) -> int:
                          "生成脚本 --tmax，如 2.4e-9；缺省用场景内置值）")
     ap.add_argument("--shared-root", default="",
                     help="共享并行盘根（默认超算部署树）")
+    ap.add_argument("--skip-input-upload", action="store_true",
+                    help="跳过输入生成/上传，仅校验远端 source_dir 已有 par（用于并行赛跑前统一预上传）")
     ap.add_argument("--dry-run", action="store_true",
                     help="只渲染作业脚本，不落盘不提交")
     args = ap.parse_args(argv)
@@ -285,6 +291,7 @@ def main(argv: Optional[list] = None) -> int:
     decl = get_scene_hpc_job(args.scene)
     ntasks = args.ntasks or decl.ntasks
     nodes = args.nodes or decl.nodes
+    tasks_per_node = args.tasks_per_node or decl.tasks_per_node
     launcher = args.launcher or decl.launcher
     time_limit = args.time_limit or decl.time_limit
 
@@ -304,8 +311,18 @@ def main(argv: Optional[list] = None) -> int:
     # ② 生成输入（gen_mode 声明决定：远端生成 vs 本地生成+上传）
     if not args.dry_run:
         print(f"[submit] 场景={args.scene} run_id={args.run_id} "
-              f"ntasks={ntasks} nodes={nodes} launcher={launcher}", flush=True)
-        if decl.gen_mode == "local_upload":
+              f"ntasks={ntasks} nodes={nodes} tasks_per_node={tasks_per_node} "
+              f"launcher={launcher}", flush=True)
+        if args.skip_input_upload:
+            source_dir_abs = f"{shared_root}/{decl.input_rel_dir}"
+            ready = _remote_capture(
+                f'test -f "{source_dir_abs}/{decl.par_file}" && printf READY', timeout=60)
+            if ready.strip() != "READY":
+                print(f"[FATAL] 跳过上传但远端输入缺 par: {source_dir_abs}/{decl.par_file}",
+                      file=sys.stderr)
+                return 1
+            print(f"[submit] 跳过生成/上传，远端输入已就绪: {source_dir_abs}", flush=True)
+        elif decl.gen_mode == "local_upload":
             # SNB 族：覆盖 F90 不入库 ⇒ 远端树缺 snb_package 镜像，
             # 只有本地（含 radON 断言 + 静态核验）能完整生成 → 上传。
             gen_args = list(decl.gen_args)
@@ -328,7 +345,8 @@ def main(argv: Optional[list] = None) -> int:
     # ③ 组装请求 + 提交
     req = build_request(
         scene=args.scene, run_id=args.run_id, ntasks=ntasks,
-        nodes=nodes, cpus_per_task=args.cpus_per_task,
+        nodes=nodes, tasks_per_node=tasks_per_node,
+        cpus_per_task=args.cpus_per_task,
         time_limit=time_limit, mem_per_node=args.mem_per_node,
         account=args.account, partition=args.partition,
         flash_home=flash_home, shared_root=shared_root,

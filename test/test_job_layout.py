@@ -115,12 +115,13 @@ def test_resolve_layout_explicit_beats_env(monkeypatch):
 # ── ResourceSpec ──────────────────────────────────────────────
 
 def test_resource_spec_directives():
-    res = ResourceSpec(nodes=2, ntasks=16, cpus_per_task=4,
+    res = ResourceSpec(nodes=2, tasks_per_node=48, ntasks=16, cpus_per_task=4,
                        time_limit="02:00:00", mem_per_node="32G",
                        account="flash_ssh", partition="v5_192")
     d = res.sbatch_directives()
     assert "--nodes=2" in d
-    assert "--ntasks=16" in d
+    assert not any(x.startswith("--ntasks=") for x in d)
+    assert "--ntasks-per-node=48" in d
     assert "--cpus-per-task=4" in d
     assert "--time=02:00:00" in d
     assert "--mem-per-node=32G" in d
@@ -175,10 +176,12 @@ def test_stage_single_pattern_no_paren_group():
     assert "\\(" not in txt
 
 
-def test_compile_parallel_jobs_counts_ntasks():
-    """★ 并行度要含 SLURM_NTASKS（否则多 rank 时算出 -j1 串行）。"""
+def test_compile_parallel_jobs_uses_allocated_cpus():
+    """★ 并行度按实际分配 CPU 推导，不再依赖 SLURM_NTASKS。"""
     txt = compile_parallel_jobs()
-    assert "SLURM_NTASKS" in txt
+    assert "SLURM_CPUS_ON_NODE" in txt
+    assert "SLURM_NNODES" in txt
+    assert "SLURM_NTASKS" not in txt
     assert "nproc" not in txt
 
 
@@ -334,7 +337,10 @@ def test_slurm_spec_out_dir_overrides_log_location():
 
 
 def test_render_resource_directives_helper():
-    d = render_resource_directives(nodes=1, ntasks=4, partition="v5_192")
+    d = render_resource_directives(nodes=1, tasks_per_node=48, ntasks=4,
+                                   partition="v5_192")
     assert "#SBATCH --nodes=1" in d
+    assert not any(x.startswith("#SBATCH --ntasks=") for x in d)
+    assert "#SBATCH --ntasks-per-node=48" in d
     assert "#SBATCH --partition=v5_192" in d
     assert all(x.startswith("#SBATCH ") for x in d)

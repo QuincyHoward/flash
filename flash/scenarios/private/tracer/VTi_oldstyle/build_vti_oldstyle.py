@@ -1,4 +1,8 @@
-"""VTi_oldstyle —— 按 VTi_old（ReDo042sp_CH042sp{1,2,3}um8.00e-02）原样重建 VTi 系列。
+"""VTi_oldstyle L500 历史生成器（非 exact-clone）。
+
+本脚本刻意把计算域扩到 xmin=-500um / xmax=+150um、tmax=2.5ns，用于长时域对照；
+它不能生成与旧算例逐字节一致的 FLASH 输入。严格逐字节复现请看 `exact_builder.py`、
+`VTiOld1.py`/`VTiOld2.py`/`VTiOld3.py` 与 `README.md`。
 
 设计原则
 --------

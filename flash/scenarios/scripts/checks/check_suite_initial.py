@@ -2,8 +2,9 @@
 
 判据 (t=0 初始帧, 每个场景):
   1. shld 层 [0, 0.1um] 密度: CH 系≈1.0 (OneCH/CHTi*), V 系≈6.11
-     (VCH/VCH_ml_F), Ti 系≈4.54 (TiTi*)
-  2. Ti 示踪层: TI_SP 指定标记层内 dens≈4.54 g/cm^3 (其余 tar* 层≈1.0)
+     (VCH/VCH_ml_F/VCH_ml_de2um), Ti 系≈4.54 (TiTi*)
+  2. 高密度示踪层: DENSE_SP 指定标记层内 dens≈4.54 g/cm^3
+     (Ti 材料 TiTi* 或 CH 材料 VCH_ml_de2um; 其余 tar* 层≈1.0)
   3. samp 基体抽查 [0.2, 0.9um] dens≈1.0
   4. 8 物种 0/1 阶跃: 每个标记层内均值≈1、层外最大≈0
 退出码: 0=PASS, 2=FAIL
@@ -24,16 +25,17 @@ EXPECT = {
     "shld": (0.0, 0.1), "tar1": (1.0, 1.1), "tar2": (2.0, 2.1),
     "tar3": (3.0, 3.1), "tar4": (4.0, 4.1), "tar6": (6.0, 6.1),
 }
-RHO_TI = 4.54
+RHO_TI = 4.54  # 高密度示踪层设计密度（Ti 材料 TiTi* 或 CH 材料 VCH_ml_de2um）
 
-# 场景 → (输出目录, shld 设计密度, Ti 层物种或 None)
+# 场景 → (输出目录, shld 设计密度, 高密度示踪层物种或 None)
 # 注: CHTi1/2/3 共享 CHTi/ 目录, CHTi*_F 共享 CHTi_F/ 目录, TiTi1/2/3 共享
 #     TiTi/ 目录 — run 归属不可凭目录名/编号推断, 需按剖面自证: 从最新 run
-#     向旧扫描, 取 Ti 判据全满足的第一个 run (同时校验其余 tar 层 dens≈1.0,
+#     向旧扫描, 取高密度层判据全满足的第一个 run (同时校验其余 tar 层 dens≈1.0,
 #     杜绝串味误配)。
 SCENARIOS = {
     "OneCH_ml":  ("OneCH_ml",  1.0,  None),
     "VCH_ml":    ("VCH_ml",    6.11, None),
+    "VCH_ml_de2um": ("VCH_ml_de2um", 6.11, "tar2"),
     "CHTi1":     ("CHTi",      1.0,  "tar1"),
     "CHTi2":     ("CHTi",      1.0,  "tar2"),
     "CHTi3":     ("CHTi",      1.0,  "tar3"),
@@ -67,7 +69,7 @@ for name, (dirname, rho_shld, ti_sp) in SCENARIOS.items():
                                          extraction_mode="yt")
         x = np.asarray(c.x) * 1e4  # cm -> um
         dens = np.asarray(c.data["dens"])
-        # Ti 归属自证: 目标层≈4.54 且其余 tar 层≈1.0
+        # 高密度层归属自证: 目标层≈4.54 且其余 tar 层≈1.0
         if ti_sp is not None:
             def rho_at(sp):
                 lo, hi = EXPECT[sp]
@@ -101,14 +103,14 @@ for name, (dirname, rho_shld, ti_sp) in SCENARIOS.items():
     ok_all &= ok_s
     print(f"  samp 密度: {rho_s:.4f} (设计 1.0)  {'PASS' if ok_s else 'FAIL'}")
 
-    # 2) Ti 示踪层密度
+    # 2) 高密度示踪层密度（Ti 材料或 CH 材料变体）
     if ti_sp is not None:
         lo, hi = EXPECT[ti_sp]
         m_ti = (x >= lo) & (x <= hi)
         rho_ti = float(np.mean(dens[m_ti]))
         ok_ti = abs(rho_ti - RHO_TI) / RHO_TI < 1e-3
         ok_all &= ok_ti
-        print(f"  Ti({ti_sp}) 密度: {rho_ti:.4f} (设计 {RHO_TI})  "
+        print(f"  Dense({ti_sp}) 密度: {rho_ti:.4f} (设计 {RHO_TI})  "
               f"{'PASS' if ok_ti else 'FAIL'}")
 
     # 3) 物种 0/1 阶跃

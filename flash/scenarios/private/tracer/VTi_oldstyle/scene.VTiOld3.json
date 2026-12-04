@@ -1,0 +1,8 @@
+{
+  "name": "VTiOld3",
+  "kind": "main",
+  "description": "旧算例 ReDo042sp_CH042sp3um8.00e-02 逐字节复现",
+  "policy": "default",
+  "module": ".VTiOld3",
+  "script": ""
+}

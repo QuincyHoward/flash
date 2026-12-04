@@ -65,7 +65,7 @@
 *.h5
 *.hdf5
 *.npz
-
+*.csv
 
 
 # --------------------------------------------------------------------
@@ -677,6 +677,9 @@ flash_sim_runs/
 # ★ 护栏基线必须入库（否则 fresh clone 上 334 处历史债会全部误报为"新增违规"）
 !flash/input_gen/gen_checker/baseline_guards.txt
 
+# ★ FLASH-Expert 上游全量镜像：本地按需拉取，不随本仓分发
+/skills/flash-knowledge/upstream/FLASH-Expert/
+
 # ch_center 多模式测试产物 (chk/日志/图, 可重新生成; 脚本本身入库)
 flash/scenarios/public/center_evolution/ch_center/modes_test/results/
 
@@ -797,6 +800,8 @@ target/
 
 # ---------- 2.5 Jupyter/IPython / 锁文件 / 虚拟环境 ----------
 # Jupyter / IPython
+# 全仓库统一忽略 notebook (含 vendor 快照内新建文件); 唯一精确例外见第三章 ⑤
+*.ipynb
 .ipynb_checkpoints
 profile_default/
 ipython_config.py
@@ -903,3 +908,13 @@ flash/output_pro/PlasmaPy/src/PlasmaPy/docs/_build/
 #   → flash 当前无同名路径, 反选会误抬升 runs/ 等已忽略区域, 故不做全局
 #     反选; 未来在 flash 内新建上述同名目录/文件会被静默忽略, 届时回查
 #     本节补精确放行。
+
+# ---- ⑤ Jupyter notebook 全局忽略后的唯一精确放行 (2.5 *.ipynb) ------
+#  1.1 的 `**/out*/` 会连带忽略 flash/output_pro/ 整条父目录链, 须逐级放行,
+#  否则文件级反选无效 (gitignore 不能反选被忽略目录内的文件)。
+#  仅放行自写 demo; vendor 快照内其余 notebook 仍由 *.ipynb 保持忽略。
+#  注: 已入库的历史 notebook 不受 .gitignore 影响, 如需移除须 git rm --cached。
+!/flash/output_pro/
+!/flash/output_pro/PlasmaPy/
+!/flash/output_pro/PlasmaPy/_docs/
+!/flash/output_pro/PlasmaPy/_docs/demo_PlasmaPy.ipynb

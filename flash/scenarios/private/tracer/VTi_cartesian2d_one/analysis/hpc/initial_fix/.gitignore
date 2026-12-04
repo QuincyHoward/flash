@@ -1,0 +1,6 @@
+# 初始帧迭代的原始数据、日志和图像均可重新生成
+raw/
+logs/
+figures/
+tables/
+*.part

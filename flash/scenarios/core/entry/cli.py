@@ -66,6 +66,8 @@ def _build_parser() -> argparse.ArgumentParser:
     p_sub.add_argument("--nodes", type=int, default=None,
                        help="节点数（默认取场景声明；★ 缺省不传, 防止把"
                             "多节点场景压回单节点超订运行）")
+    p_sub.add_argument("--tasks-per-node", type=int, default=None,
+                       help="sbatch --ntasks-per-node；按满节点申请 CPU（通常 48）")
     p_sub.add_argument("--tmax", default=None,
                        help="终止时间（秒, 如 2.4e-9）；local_upload 档传给"
                             "场景生成脚本覆写 par 的 tmax")
@@ -77,6 +79,8 @@ def _build_parser() -> argparse.ArgumentParser:
                        help="节点本地 scratch 根（默认作业内自动探测 tmpfs）")
     p_sub.add_argument("--scratch-prefix", default="")
     p_sub.add_argument("--shared-root", default="")
+    p_sub.add_argument("--skip-input-upload", action="store_true",
+                       help="跳过输入生成/上传（赛跑短测需先预上传）")
     p_sub.add_argument("--dry-run", action="store_true",
                        help="只渲染作业脚本，不落盘不提交")
     return ap
@@ -104,6 +108,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         argv = ["--run-id", ns.run_id, "--cpus-per-task", str(ns.cpus_per_task)]
         if ns.nodes is not None:
             argv += ["--nodes", str(ns.nodes)]
+        if ns.tasks_per_node is not None:
+            argv += ["--tasks-per-node", str(ns.tasks_per_node)]
         if ns.tmax:
             argv += ["--tmax", ns.tmax]
         if ns.ntasks is not None:
@@ -120,6 +126,8 @@ def main(argv: Optional[List[str]] = None) -> int:
             argv += ["--scratch-prefix", ns.scratch_prefix]
         if ns.shared_root:
             argv += ["--shared-root", ns.shared_root]
+        if ns.skip_input_upload:
+            argv += ["--skip-input-upload"]
         if ns.dry_run:
             argv += ["--dry-run"]
         return submit_main([ns.scene, *argv])

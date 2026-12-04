@@ -1,0 +1,8 @@
+# 下载原始 HDF5 与传输临时文件
+raw/
+*.part
+
+# HPC 作业日志、脚本与绘图/表格产物（可重新生成）
+logs/
+figures/
+tables/

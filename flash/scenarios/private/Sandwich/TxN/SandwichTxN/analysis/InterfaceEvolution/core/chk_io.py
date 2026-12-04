@@ -61,6 +61,7 @@ def read_frame(path):
         pele = var("pele")
         shok = var("shok")
         targ = var("targ")
+        poly = var("poly") if "poly" in f else np.zeros_like(dens)
 
     w = bbox[:, 1] - bbox[:, 0]
     x = (bbox[:, 0][:, None] + w[:, None] * (np.arange(NXB) + 0.5) / NXB).ravel()
@@ -77,6 +78,7 @@ def read_frame(path):
     pele = pele.ravel()[order]
     shok = shok.ravel()[order]
     targ = targ.ravel()[order]
+    poly = poly.ravel()[order]
 
     with np.errstate(divide="ignore", invalid="ignore"):
         nele = ye * dens * NA                  # 1/cm³
@@ -87,8 +89,8 @@ def read_frame(path):
 
     return dict(
         t=t, t_ns=t * 1e9, x=x, dx_cm=dx_cm,
-        dens_gcc=dens, targ=targ, shok=shok,
-        dens_targ=dens * targ,
+        dens_gcc=dens, targ=targ, poly=poly, shok=shok,
+        dens_targ=dens * targ, dens_poly=dens * poly,
         nele=nele, nion=nion, zbar=zbar,
         tele_eV=tele * K2EV, tion_eV=tion * K2EV, trad_eV=trad * K2EV,
         pres_Mbar=pres * MBAR, pele_Mbar=pele * MBAR,

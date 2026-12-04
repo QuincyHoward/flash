@@ -52,7 +52,7 @@ class JobRequest:
         source_dir: 场景输入源目录（**共享盘**上）；作业内拷到 scratch。
         layout: 目录拓扑（scratch / shared）。
         resource: 资源规格（核数/墙钟/账户/分区）。
-        ntasks: MPI rank 数（运行期 ``srun -n``）。
+        ntasks: MPI rank 数（只用于运行期 ``srun -n``，不写入 sbatch 头）。
         env_block: 运行前的环境导出块（module/库路径）。
         launcher: 启动器（``srun`` 走 SLURM PMI）。
         archive_patterns: 归档回共享盘的文件名 glob。
@@ -69,6 +69,7 @@ class JobRequest:
     source_dir: str = ""
     layout: JobLayout = field(default_factory=JobLayout)
     resource: ResourceSpec = field(default_factory=ResourceSpec)
+    tasks_per_node: int = 0       # sbatch --ntasks-per-node；满节点申请用
     ntasks: int = 1
     env_block: str = ""
     launcher: str = "srun"
@@ -139,6 +140,7 @@ def render_job(req: JobRequest) -> RenderedJob:
         script=body,
         partition=res.partition,
         nodes=res.nodes,
+        tasks_per_node=req.tasks_per_node or res.tasks_per_node,
         ntasks=res.ntasks,
         cpus_per_task=res.cpus_per_task,
         time_limit=res.time_limit,

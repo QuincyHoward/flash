@@ -1,0 +1,8 @@
+{
+  "name": "VCH_ml_de2um",
+  "kind": "main",
+  "description": "V/CH 多薄层 (ML 群组)，2um CH 示踪层高密度 4.54 g/cm3 变体",
+  "policy": "default",
+  "module": ".VCH_ml_de2um",
+  "script": ""
+}

@@ -49,7 +49,9 @@ def _request(**kw) -> JobRequest:
             output_dir="out",
             log_dir="logs",
         ),
-        resource=ResourceSpec(nodes=1, ntasks=4, time_limit="02:00:00"),
+        resource=ResourceSpec(nodes=1, tasks_per_node=48, ntasks=4,
+                              time_limit="02:00:00"),
+        tasks_per_node=48,
         ntasks=4,
     )
     base.update(kw)
@@ -78,7 +80,9 @@ def test_render_job_contains_sbatch_and_body():
     r = render_job(_request())
     txt = r.script_text
     assert txt.startswith("#!/bin/bash")
-    assert "#SBATCH --ntasks=4" in txt
+    assert "#SBATCH --ntasks=" not in txt
+    assert "#SBATCH --ntasks-per-node=48" in txt
+    assert "srun -n 4 ./flash4" in txt
     assert "#SBATCH --time=02:00:00" in txt
     # 作业体四步齐全
     assert "stage：shared → scratch" in txt

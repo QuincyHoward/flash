@@ -233,9 +233,9 @@ VARIABLE MGDC
 
 | 变量 | 物理意义 | FLASH 单位 | 备注 |
 |------|----------|-----------|------|
-| `absr` | 群积分辐射吸收率（吸收能量速率） | erg·cm⁻³·s⁻¹ | RAD_ABSORB，含 ρκ 权重 |
-| `emis` | 群积分辐射发射率 | erg·cm⁻³·s⁻¹ | RAD_EMIT |
-| `mgdc` | MGD 扩散系数 | cm²/s | 内部诊断 |
+| `absr` | 群积分辐射吸收率系数 | s⁻¹ | RAD_ABSORB = c·κ_a；体积吸收源为 absr·u_g |
+| `emis` | 群积分发射体源 | erg·cm⁻³·s⁻¹ | RAD_EMIT |
+| `mgdc` | MGD 内部临时累加器 | erg·cm⁻³·s⁻¹ | 不是限流后扩散系数；限流后 D_g 保存在 COND_VAR |
 
 > `trad`（TEMP3）即 MGD 的辐射温度自变量；多群信息（每群强度）不在 chk 常规变量内，
 > 群不透明度从 ionmix 表侧查询（§4）。
@@ -563,7 +563,8 @@ def velocity(t_ns, x_um):
 | 压力 pres/pele/pion/prad | dyn/cm²→Mbar ×1e-12 | MBAR_PER_DYN |
 | 比能 ener/eint/eele/eion/erad | erg/g→eV/ion ×ᾱ·m_p/1.60218e-12 | EV_ERG, MP；ᾱ 按层材料：CH 6.5、Ti 47.867、C 12.011、Si 28.0855 |
 | 比动能 | `emom = ½·dens·velx²` [erg/cm³] → eV/ion | 同上 |
-| emis/absr | erg·cm⁻³·s⁻¹ 原生不换算 | 低于峰值 1e-8 掩膜为 NaN |
+| emis | erg·cm⁻³·s⁻¹ 原生不换算 | 群积分发射体源；低于峰值 1e-8 掩膜为 NaN |
+| absr | s⁻¹ 原生不换算 | 吸收率系数；体积吸收源为 absr·u_g |
 
 - **层速度**：`u_lag = velocity(t, x_centroid)`；**烧蚀框架速度** `u = u_lag − v_a`
   （v_a 不可用时退化为 u_lag）（`ps_core.py:364-369`）。
@@ -657,14 +658,14 @@ $$\frac{\mathrm{d}(T^{5/2})}{\mathrm{d}t} = K_2\,u - K_2\,a_2$$
 
 | 派生量 | 公式 | 单位 | 用途 |
 |--------|------|------|------|
-| 群不透明度场 | `κ_g = interp_cn4(T_e 或 T_r, nion)[Rosseland/PlanckA/PlanckE, g]` | cm²/g | 逐格元 |
+| 群不透明度场 | `κ_g = interp_cn4(T_e, nion)[Rosseland/PlanckA/PlanckE, g]` | cm²/g | 逐格元 |
 | 质量吸收系数 | `κ_g·ρ` | cm⁻¹ | 与 MGD 内部 ρκ 一致 |
 | 辐射平均自由程 | `λ_g = 1/(κ_g·ρ)` | cm | Rosseland 版用于扩散区 |
 | 群光学厚度 | `τ_g(x₁→x₂) = ∫ κ_g ρ dx` | 1 | τ≪1 光学薄 / τ≫1 光学厚 |
-| 光深加权发射 | `η_g = κ_g^E·ρ·B_g(T_r)` | erg·cm⁻³·s⁻¹ | 与 chk `emis` 对照 |
+| 光深加权发射 | `η_g = κ_g^E·ρ·B_g(T_e)` | erg·cm⁻³·s⁻¹ | 与 chk `emis` 对照（Planck 群份额由群边界决定） |
 
-查表温度轴选择：**输运吸收用 T_r（与 MGD Planck 权重一致），发射用 T_e（non-LTE）**；
-`emis/absr`（chk）是全群积分量，可与 Σ_g 结果对照。
+查表温度轴选择：`Opacity()` 对 Planck 吸收 PA、Planck 发射 PE、Rosseland 输运 RO 三类表统一使用电子温度 `TELE_VAR`；Planck 群边界计算也用 `TELE_VAR`。`T_r` 只通过辐射能量密度/压强进入 MGD，不作为不透明度查表坐标。
+`emis` 是群积分发射体源，`absr` 是吸收率系数（s⁻¹），体积吸收源为 `absr·u_g`；两者可与 Σ_g 结果对照。
 `κ^E/κ^A ≠ 1` 指示 non-LTE（《指南》§9 Q8，implot07 同款判据）。
 
 ### 4.4 压力/能量分量校验与热力学分解
@@ -762,8 +763,9 @@ $$\frac{\mathrm{d}(T^{5/2})}{\mathrm{d}t} = K_2\,u - K_2\,a_2$$
 | targ/cham/shld/samp(/tar1..6) | raw | 质量分数 | setup species 机制 | dens_<marker>、层质心 |
 | lase | raw | erg/cm³ | LaserSlab/Config:89 | 激光场诊断 |
 | depo | raw | erg/g（默认） | ED Laser/Config:23 | 沉积能量积分 |
-| absr/emis | raw | erg·cm⁻³·s⁻¹ | RadTrans MGD/Config:13,17 | 辐射冷却（§4.5） |
-| mgdc | raw | cm²/s | RadTrans MGD/Config:20 | 扩散系数诊断 |
+| absr | raw | s⁻¹ | RadTrans MGD/Config:13,17 | 吸收率系数；体积吸收源为 absr·u_g |
+| emis | raw | erg·cm⁻³·s⁻¹ | RadTrans MGD/Config:13,17 | 群积分发射体源 |
+| mgdc | raw | erg·cm⁻³·s⁻¹ | RadTrans MGD/Config:20 | MGD 内部临时累加器，不是扩散系数 |
 | time/dt/nstep/nxb… | scalar | s / — | chk 头部（§1.6） | 时间轴 |
 | nele/nion | derived | cm⁻³ | output_pro DATA_CONFIG | §2.1 |
 | zbar/abar | derived | 1 | = ye/sumy（Eos_getData.F90 同式） | §2.2 / §4.2 |

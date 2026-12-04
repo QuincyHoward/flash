@@ -52,6 +52,7 @@ full = [
     "matplotlib>=3.7",        # Plotting
     "yt>=4.1",               # FLASH HDF5 visualization
     "pandas>=2.0",            # Tabular diffing in the AMR comparison tests
+    "imageio-ffmpeg>=0.5",    # PNG -> MP4 encoding for TxN zoom diagnostics
 ]
 
 # Development dependencies (含测试与发布工具)

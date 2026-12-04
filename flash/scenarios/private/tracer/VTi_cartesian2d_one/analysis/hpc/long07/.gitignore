@@ -1,0 +1,5 @@
+output/
+logs/
+*.part
+fetch_watch.out
+fetch_watch.err

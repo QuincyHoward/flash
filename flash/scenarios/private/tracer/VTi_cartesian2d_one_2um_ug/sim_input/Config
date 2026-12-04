@@ -1,0 +1,220 @@
+REQUIRES Driver
+REQUIRES physics/Hydro
+
+USESETUPVARS ThreeT
+
+IF ThreeT
+   REQUESTS physics/Diffuse/DiffuseMain/Unsplit
+
+   REQUESTS physics/sourceTerms/Heatexchange/HeatexchangeMain/Spitzer
+   REQUESTS physics/materialProperties/Conductivity/ConductivityMain/SpitzerHighZ
+ENDIF
+
+DATAFILES He-BADGER-TOPS-Final.cn4
+DATAFILES V-BADGER-TOPS.cn4
+DATAFILES CH-QC-1-001.cn4
+DATAFILES Ti-BADGER-TOPS.cn4
+
+#
+# SimulationMain 私有运行参数 (源自 VTiOld2 setup_params)
+#
+PARAMETER eos_chamEosType STRING "-none-"
+PARAMETER eos_chamGroupName STRING "-none-"
+PARAMETER eos_chamSesDblFmt STRING "E22.15"
+PARAMETER eos_chamSubType STRING "-none-"
+PARAMETER eos_chamTableFile STRING "-none-"
+PARAMETER eos_sampEosType STRING "-none-"
+PARAMETER eos_sampGroupName STRING "-none-"
+PARAMETER eos_sampSesDblFmt STRING "E22.15"
+PARAMETER eos_sampSubType STRING "-none-"
+PARAMETER eos_sampTableFile STRING "-none-"
+PARAMETER eos_shldEosType STRING "-none-"
+PARAMETER eos_shldGroupName STRING "-none-"
+PARAMETER eos_shldSesDblFmt STRING "E22.15"
+PARAMETER eos_shldSubType STRING "-none-"
+PARAMETER eos_shldTableFile STRING "-none-"
+PARAMETER eos_targEosType STRING "-none-"
+PARAMETER eos_targGroupName STRING "-none-"
+PARAMETER eos_targSesDblFmt STRING "E22.15"
+PARAMETER eos_targSubType STRING "-none-"
+PARAMETER eos_targTableFile STRING "-none-"
+PARAMETER ms_chamA REAL -999.
+PARAMETER ms_chamAElems_1 REAL -999.
+PARAMETER ms_chamAElems_2 REAL -999.
+PARAMETER ms_chamAElems_3 REAL -999.
+PARAMETER ms_chamAElems_4 REAL -999.
+PARAMETER ms_chamAElems_5 REAL -999.
+PARAMETER ms_chamAElems_6 REAL -999.
+PARAMETER ms_chamBindEnergy REAL -999.
+PARAMETER ms_chamFractions_1 REAL -999.
+PARAMETER ms_chamFractions_2 REAL -999.
+PARAMETER ms_chamFractions_3 REAL -999.
+PARAMETER ms_chamFractions_4 REAL -999.
+PARAMETER ms_chamFractions_5 REAL -999.
+PARAMETER ms_chamFractions_6 REAL -999.
+PARAMETER ms_chamGamma REAL 1.6666666666666667
+PARAMETER ms_chamNegative REAL -999.
+PARAMETER ms_chamNeutral REAL -999.
+PARAMETER ms_chamNumElems INTEGER 0
+PARAMETER ms_chamZ REAL -999.
+PARAMETER ms_chamZElems_1 INTEGER -999
+PARAMETER ms_chamZElems_2 INTEGER -999
+PARAMETER ms_chamZElems_3 INTEGER -999
+PARAMETER ms_chamZElems_4 INTEGER -999
+PARAMETER ms_chamZElems_5 INTEGER -999
+PARAMETER ms_chamZElems_6 INTEGER -999
+PARAMETER ms_chamZMin REAL -998.
+PARAMETER ms_sampA REAL -999.
+PARAMETER ms_sampAElems_1 REAL -999.
+PARAMETER ms_sampAElems_2 REAL -999.
+PARAMETER ms_sampAElems_3 REAL -999.
+PARAMETER ms_sampAElems_4 REAL -999.
+PARAMETER ms_sampAElems_5 REAL -999.
+PARAMETER ms_sampAElems_6 REAL -999.
+PARAMETER ms_sampBindEnergy REAL -999.
+PARAMETER ms_sampFractions_1 REAL -999.
+PARAMETER ms_sampFractions_2 REAL -999.
+PARAMETER ms_sampFractions_3 REAL -999.
+PARAMETER ms_sampFractions_4 REAL -999.
+PARAMETER ms_sampFractions_5 REAL -999.
+PARAMETER ms_sampFractions_6 REAL -999.
+PARAMETER ms_sampGamma REAL 1.6666666666666667
+PARAMETER ms_sampNegative REAL -999.
+PARAMETER ms_sampNeutral REAL -999.
+PARAMETER ms_sampNumElems INTEGER 0
+PARAMETER ms_sampZ REAL -999.
+PARAMETER ms_sampZElems_1 INTEGER -999
+PARAMETER ms_sampZElems_2 INTEGER -999
+PARAMETER ms_sampZElems_3 INTEGER -999
+PARAMETER ms_sampZElems_4 INTEGER -999
+PARAMETER ms_sampZElems_5 INTEGER -999
+PARAMETER ms_sampZElems_6 INTEGER -999
+PARAMETER ms_sampZMin REAL -998.
+PARAMETER ms_shldA REAL -999.
+PARAMETER ms_shldAElems_1 REAL -999.
+PARAMETER ms_shldAElems_2 REAL -999.
+PARAMETER ms_shldAElems_3 REAL -999.
+PARAMETER ms_shldAElems_4 REAL -999.
+PARAMETER ms_shldAElems_5 REAL -999.
+PARAMETER ms_shldAElems_6 REAL -999.
+PARAMETER ms_shldBindEnergy REAL -999.
+PARAMETER ms_shldFractions_1 REAL -999.
+PARAMETER ms_shldFractions_2 REAL -999.
+PARAMETER ms_shldFractions_3 REAL -999.
+PARAMETER ms_shldFractions_4 REAL -999.
+PARAMETER ms_shldFractions_5 REAL -999.
+PARAMETER ms_shldFractions_6 REAL -999.
+PARAMETER ms_shldGamma REAL 1.6666666666666667
+PARAMETER ms_shldNegative REAL -999.
+PARAMETER ms_shldNeutral REAL -999.
+PARAMETER ms_shldNumElems INTEGER 0
+PARAMETER ms_shldZ REAL -999.
+PARAMETER ms_shldZElems_1 INTEGER -999
+PARAMETER ms_shldZElems_2 INTEGER -999
+PARAMETER ms_shldZElems_3 INTEGER -999
+PARAMETER ms_shldZElems_4 INTEGER -999
+PARAMETER ms_shldZElems_5 INTEGER -999
+PARAMETER ms_shldZElems_6 INTEGER -999
+PARAMETER ms_shldZMin REAL -998.
+PARAMETER ms_targA REAL -999.
+PARAMETER ms_targAElems_1 REAL -999.
+PARAMETER ms_targAElems_2 REAL -999.
+PARAMETER ms_targAElems_3 REAL -999.
+PARAMETER ms_targAElems_4 REAL -999.
+PARAMETER ms_targAElems_5 REAL -999.
+PARAMETER ms_targAElems_6 REAL -999.
+PARAMETER ms_targBindEnergy REAL -999.
+PARAMETER ms_targFractions_1 REAL -999.
+PARAMETER ms_targFractions_2 REAL -999.
+PARAMETER ms_targFractions_3 REAL -999.
+PARAMETER ms_targFractions_4 REAL -999.
+PARAMETER ms_targFractions_5 REAL -999.
+PARAMETER ms_targFractions_6 REAL -999.
+PARAMETER ms_targGamma REAL 1.6666666666666667
+PARAMETER ms_targNegative REAL -999.
+PARAMETER ms_targNeutral REAL -999.
+PARAMETER ms_targNumElems INTEGER 0
+PARAMETER ms_targZ REAL -999.
+PARAMETER ms_targZElems_1 INTEGER -999
+PARAMETER ms_targZElems_2 INTEGER -999
+PARAMETER ms_targZElems_3 INTEGER -999
+PARAMETER ms_targZElems_4 INTEGER -999
+PARAMETER ms_targZElems_5 INTEGER -999
+PARAMETER ms_targZElems_6 INTEGER -999
+PARAMETER ms_targZMin REAL -998.
+PARAMETER op_chamLowTemp REAL 0.0
+PARAMETER op_sampLowTemp REAL 0.0
+PARAMETER op_shldLowTemp REAL 0.0
+PARAMETER op_targLowTemp REAL 0.0
+PARAMETER sim_eosCham STRING "eos_gam"
+PARAMETER sim_eosFoam STRING "eos_tab"
+PARAMETER sim_eosSamp STRING "eos_tab"
+PARAMETER sim_eosShld STRING "eos_tab"
+PARAMETER sim_eosTarg STRING "eos_tab"
+PARAMETER sim_foamHeight REAL 0.0250
+PARAMETER sim_foamRadius REAL 0.0050
+PARAMETER sim_initGeom STRING "slab"
+PARAMETER sim_rhoCham REAL 1e-06
+PARAMETER sim_rhoFoam REAL 2.7
+PARAMETER sim_rhoSamp REAL 1.0
+PARAMETER sim_rhoShld REAL 6.11
+PARAMETER sim_rhoTarg REAL 4.54
+PARAMETER sim_sampHeight REAL 0.005
+PARAMETER sim_sampRadius REAL 0.0002
+PARAMETER sim_shldHeight REAL 0.0250
+PARAMETER sim_shldRadius REAL 1e-05
+PARAMETER sim_targetHeight REAL 0.0
+PARAMETER sim_targetRadius REAL 1e-05
+PARAMETER sim_teleCham REAL 290.11375
+PARAMETER sim_teleFoam REAL 290.11375
+PARAMETER sim_teleSamp REAL 290.11375
+PARAMETER sim_teleShld REAL 290.11375
+PARAMETER sim_teleTarg REAL 290.11375
+PARAMETER sim_tionCham REAL 290.11375
+PARAMETER sim_tionFoam REAL 290.11375
+PARAMETER sim_tionSamp REAL 290.11375
+PARAMETER sim_tionShld REAL 290.11375
+PARAMETER sim_tionTarg REAL 290.11375
+PARAMETER sim_tradCham REAL 290.11375
+PARAMETER sim_tradFoam REAL 290.11375
+PARAMETER sim_tradSamp REAL 290.11375
+PARAMETER sim_tradShld REAL 290.11375
+PARAMETER sim_tradTarg REAL 290.11375
+PARAMETER sim_vacuumHeight REAL 0.0200
+PARAMETER sim_vacuumRadius REAL 0.0050
+PARAMETER sim_zminFoam REAL 0.0
+PARAMETER sim_zminSamp REAL 0.0
+PARAMETER sim_zminShld REAL 0.0
+PARAMETER sim_zminTarg REAL 0.0
+PARAMETER op_chamAbsorb STRING "op_undefined"
+PARAMETER op_chamAbsorbConstant REAL -1.0
+PARAMETER op_chamEmiss STRING "op_undefined"
+PARAMETER op_chamEmissConstant REAL -1.0
+PARAMETER op_chamFileName STRING "NOT SPECIFIED"
+PARAMETER op_chamFileType STRING "NOT SPECIFIED"
+PARAMETER op_chamTrans STRING "op_undefined"
+PARAMETER op_chamTransConstant REAL -1.0
+PARAMETER op_sampAbsorb STRING "op_undefined"
+PARAMETER op_sampAbsorbConstant REAL -1.0
+PARAMETER op_sampEmiss STRING "op_undefined"
+PARAMETER op_sampEmissConstant REAL -1.0
+PARAMETER op_sampFileName STRING "NOT SPECIFIED"
+PARAMETER op_sampFileType STRING "NOT SPECIFIED"
+PARAMETER op_sampTrans STRING "op_undefined"
+PARAMETER op_sampTransConstant REAL -1.0
+PARAMETER op_shldAbsorb STRING "op_undefined"
+PARAMETER op_shldAbsorbConstant REAL -1.0
+PARAMETER op_shldEmiss STRING "op_undefined"
+PARAMETER op_shldEmissConstant REAL -1.0
+PARAMETER op_shldFileName STRING "NOT SPECIFIED"
+PARAMETER op_shldFileType STRING "NOT SPECIFIED"
+PARAMETER op_shldTrans STRING "op_undefined"
+PARAMETER op_shldTransConstant REAL -1.0
+PARAMETER op_targAbsorb STRING "op_undefined"
+PARAMETER op_targAbsorbConstant REAL -1.0
+PARAMETER op_targEmiss STRING "op_undefined"
+PARAMETER op_targEmissConstant REAL -1.0
+PARAMETER op_targFileName STRING "NOT SPECIFIED"
+PARAMETER op_targFileType STRING "NOT SPECIFIED"
+PARAMETER op_targTrans STRING "op_undefined"
+PARAMETER op_targTransConstant REAL -1.0

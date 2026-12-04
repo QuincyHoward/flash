@@ -246,6 +246,7 @@ def render_job_body(
 
 def render_resource_directives(
     nodes: int = 1,
+    tasks_per_node: int = 0,
     ntasks: int = 1,
     cpus_per_task: int = 1,
     time_limit: str = "",
@@ -263,7 +264,8 @@ def render_resource_directives(
     from .job_layout import ResourceSpec
 
     spec = ResourceSpec(
-        nodes=nodes, ntasks=ntasks, cpus_per_task=cpus_per_task,
+        nodes=nodes, tasks_per_node=tasks_per_node, ntasks=ntasks,
+        cpus_per_task=cpus_per_task,
         time_limit=time_limit, mem_per_node=mem_per_node, account=account,
         partition=partition, qos=qos, constraint=constraint,
     )

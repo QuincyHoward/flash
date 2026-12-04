@@ -214,7 +214,8 @@ class SlurmJobSpec:
     script: str                    # 作业体命令（不含 #SBATCH 头；可多行）
     partition: str = ""            # 空 = 不写 -p（用集群默认）
     nodes: int = 1
-    ntasks: int = 1
+    tasks_per_node: int = 0       # sbatch --ntasks-per-node；>0 时按满节点申请 CPU
+    ntasks: int = 1               # 历史兼容字段：不再写入 sbatch；rank 由作业体 srun -n 控制
     env_block: str = ""            # module load / export 块（插在 cd 之后）
     marker: str = ""               # 成功哨兵（作业体末尾 echo）
     out_glob: str = ""             # 日志 glob（哨兵 grep 与失败回显）
@@ -246,9 +247,11 @@ def render_sbatch(spec: SlurmJobSpec, workdir: str) -> str:
     lines = ["#!/bin/bash"]
     if spec.partition:
         lines.append(f"#SBATCH -p {spec.partition}")
-    if spec.nodes > 1:
-        lines.append(f"#SBATCH -N {spec.nodes}")
-    lines.append(f"#SBATCH --ntasks={spec.ntasks}")
+    lines.append(f"#SBATCH -N {spec.nodes}")
+    if spec.tasks_per_node > 0:
+        lines.append(f"#SBATCH --ntasks-per-node={spec.tasks_per_node}")
+    # MPI rank 数由作业体中的 `srun -n <rank>` 控制，不写 #SBATCH --ntasks=。
+    # 保留 SlurmJobSpec.ntasks 仅为兼容旧调用方；它不参与资源 directive。
     if spec.cpus_per_task > 1:
         lines.append(f"#SBATCH --cpus-per-task={spec.cpus_per_task}")
     if spec.time_limit:

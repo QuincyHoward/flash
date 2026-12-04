@@ -49,7 +49,7 @@ DEFAULT_TARGETS = [
     "VTi/VTi2.py", "VTi/VTi3.py",
     "CHTi/CHTi1.py", "CHTi/CHTi2.py", "CHTi/CHTi3.py",
     "CHTi_F/CHTi1_F.py", "CHTi_F/CHTi2_F.py", "CHTi_F/CHTi3_F.py",
-    "VCH_ml/VCH_ml.py", "VCH_ml_F/VCH_ml_F.py",
+    "VCH_ml/VCH_ml.py", "VCH_ml_de2um/VCH_ml_de2um.py", "VCH_ml_F/VCH_ml_F.py",
     "OneCH_ml/OneCH_ml.py", "OneC_ml/OneC_ml.py", "OneC_ml_F/OneC_ml_F.py",
     "OneSi_ml/OneSi_ml.py", "OneSi_ml_F/OneSi_ml_F.py",
     "SNB/SNBOneCH_m/SNBOneCH_m.py", "SNB/SNBOneCH_ml/SNBOneCH_ml.py",

@@ -1,0 +1,8 @@
+{
+  "name": "VCH_ml_rTi2um",
+  "kind": "main",
+  "description": "V/CH 多薄层 (ML 群组)，CH 材料改为 CH-QC-1-001_rTi.cn4 变体",
+  "policy": "default",
+  "module": ".VCH_ml_rTi2um",
+  "script": ""
+}

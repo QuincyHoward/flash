@@ -44,7 +44,7 @@
       sbatch job.sh
         ├─ stage   : shared/sim_input  →  scratch/  （拷输入，几十 KB）
         ├─ build   : cd scratch/obj && make -j$SLURM_CPUS_PER_TASK
-        ├─ run     : cd scratch/run  && srun -n $SLURM_NTASKS ./flash4
+        ├─ run     : cd scratch/run  && srun -n <rank> ./flash4
         └─ archive : scratch/run/*.chk → shared/output/  （回传产物）
 
   与"登录节点预编译 + 作业只运行"相比：编译也吃到了计算节点的核，
@@ -227,7 +227,8 @@ class ResourceSpec:
 
     Attributes:
         nodes: 节点数。
-        ntasks: 总进程数（= MPI rank 数）。
+        tasks_per_node: sbatch --ntasks-per-node；用于按满节点申请 CPU（>0 时渲染）。
+        ntasks: 历史兼容字段；不再写入 sbatch，MPI rank 由作业体 `srun -n` 控制。
         cpus_per_task: 每 rank 的核数（线程级 MPI 时 >1）。
         time_limit: 墙钟上限（如 ``02:00:00``）。
         mem_per_node: 每节点内存（如 ``16G``）。
@@ -238,6 +239,7 @@ class ResourceSpec:
     """
 
     nodes: int = 1
+    tasks_per_node: int = 0
     ntasks: int = 1
     cpus_per_task: int = 1
     time_limit: str = ""
@@ -249,7 +251,10 @@ class ResourceSpec:
 
     def sbatch_directives(self) -> List[str]:
         """渲染为 ``#SBATCH`` 指令行（不含 #SBATCH 前缀）。"""
-        out = [f"--nodes={self.nodes}", f"--ntasks={self.ntasks}"]
+        # MPI rank 数由作业体的 `srun -n <rank>` 控制；sbatch 只负责资源申请。
+        out = [f"--nodes={self.nodes}"]
+        if self.tasks_per_node > 0:
+            out.append(f"--ntasks-per-node={self.tasks_per_node}")
         if self.cpus_per_task > 1:
             out.append(f"--cpus-per-task={self.cpus_per_task}")
         if self.time_limit:
@@ -268,7 +273,8 @@ class ResourceSpec:
 
     def to_dict(self) -> Dict[str, object]:
         return {
-            "nodes": self.nodes, "ntasks": self.ntasks,
+            "nodes": self.nodes, "tasks_per_node": self.tasks_per_node,
+            "ntasks": self.ntasks,
             "cpus_per_task": self.cpus_per_task,
             "time_limit": self.time_limit, "mem_per_node": self.mem_per_node,
             "account": self.account, "partition": self.partition,
@@ -406,21 +412,24 @@ def stage_inputs_script(src_dir: str, prefix: str = "FL",
 
 
 def compile_parallel_jobs(nodes_hint: int = 1) -> str:
-    """渲染 make 的并行度：按**作业实际申请的总核数**。
+    """渲染 make 的并行度：按**作业实际分配到的 CPU 数**。
 
-    ★ ``nproc`` 在 SLURM 作业内返回**节点全部**核数（实测 48），
-      远超作业申请量 ⇒ 编译线程数失控 ⇒ 内存耗尽 / make 卡死。
-
-    ★ 并行度 = ``SLURM_NTASKS × SLURM_CPUS_PER_TASK``：
-      只看 ``SLURM_CPUS_PER_TASK`` 会漏掉多 rank 的情况
-      （实测 ``--ntasks=4 --cpus-per-task=1`` 时算出 -j1 ⇒ 编译串行，
-      白白浪费计算资源）。
+    ★ sbatch 不再声明 ``--ntasks``，因此 ``SLURM_NTASKS`` 不能再代表
+      实际申请核数；改用 ``SLURM_CPUS_ON_NODE × SLURM_NNODES``。
+    ★ ``nproc`` 在 SLURM 作业内返回节点全部核数（实测 48），不是本作业
+      分配量，故不直接使用。
     """
-    return (
-        'FL_MAKE_JOBS="${SLURM_CPUS_PER_TASK:-1}"\n'
-        '[ -n "${SLURM_NTASKS:-}" ] && '
-        'FL_MAKE_JOBS=$((FL_MAKE_JOBS * ${SLURM_NTASKS}))\n'
-        '[ "${SLURM_JOB_NUM_NODES:-1}" -gt 1 ] && '
-        'FL_MAKE_JOBS=$((FL_MAKE_JOBS * ${SLURM_JOB_NUM_NODES}))\n'
-        'echo "[layout] make -j$FL_MAKE_JOBS"'
-    )
+    lines = [
+        "# ── make 并行度：按分配 CPU 推导（不依赖 sbatch task directive）──",
+        'FL_CPUS_PER_TASK="${SLURM_CPUS_PER_TASK:-1}"',
+        'FL_NNODES="${SLURM_NNODES:-${SLURM_JOB_NUM_NODES:-1}}"',
+        'FL_CPUS_ON_NODE="${SLURM_CPUS_ON_NODE:-0}"',
+        'if [ "$FL_CPUS_ON_NODE" -le 0 ]; then',
+        '  FL_CPUS_ON_NODE=$(sinfo -h -p "${SLURM_JOB_PARTITION:-}" -o "%c" 2>/dev/null | head -1)',
+        "  case \"$FL_CPUS_ON_NODE\" in ''|*[!0-9]*) FL_CPUS_ON_NODE=48;; esac",
+        "fi",
+        'FL_MAKE_JOBS=$(( FL_CPUS_ON_NODE * FL_NNODES / FL_CPUS_PER_TASK ))',
+        '[ "$FL_MAKE_JOBS" -lt 1 ] && FL_MAKE_JOBS=1',
+        'echo "[layout] make -j$FL_MAKE_JOBS (cpus/node=$FL_CPUS_ON_NODE nodes=$FL_NNODES cpus/task=$FL_CPUS_PER_TASK)"',
+    ]
+    return "\n".join(lines)

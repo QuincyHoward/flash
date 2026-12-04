@@ -121,13 +121,15 @@ def test_cores_per_node():
 
 def test_render_sbatch_header_and_marker():
     spec = SlurmJobSpec(name="build", script="echo hi", partition="v5_192",
-                        nodes=3, ntasks=131, env_block="module load mpich",
+                        nodes=3, tasks_per_node=48, ntasks=131,
+                        env_block="module load mpich",
                         marker="BUILD_OK")
     txt = render_sbatch(spec, "/wk")
     assert txt.startswith("#!/bin/bash")
     assert "#SBATCH -p v5_192" in txt
     assert "#SBATCH -N 3" in txt
-    assert "#SBATCH --ntasks=131" in txt
+    assert "#SBATCH --ntasks=" not in txt
+    assert "#SBATCH --ntasks-per-node=48" in txt
     assert "#SBATCH -o /wk/build_%j.out" in txt
     assert "cd /wk" in txt
     assert "module load mpich" in txt
