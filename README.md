@@ -31,10 +31,7 @@
 
 **说明**：`--depth 1` 为浅克隆，只拉取最新一次提交，不包含完整历史，可显著减小下载体积与磁盘占用；代价是无法查看、切换历史提交。需要完整历史时，在浅克隆仓库内执行 `git fetch --unshallow` 即可恢复。
 
-> 发布包已通过全局测试 (**436 passed / 2 skipped**: framework 293 / input_gen 86 / output_pro 57) ；
 > 版权合规检查详见 [许可](#许可) 与 [NOTICE](NOTICE)；
-> 离线部署自检另计 **183 项** (`deploy/test_offline_install.py`)；
-> 35 个注册场景已通过本地 WSL 极短端到端验证（`tmax=1e-11`，详见 `test/reports/scene_verify_20261030.md`）。
 
 ---
 

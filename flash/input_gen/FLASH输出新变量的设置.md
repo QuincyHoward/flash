@@ -1,5 +1,7 @@
 # FLASH 输出新变量的设置
 
+> 最后核对：2026-12-04 · commit dcc2cee
+
 **版本**: 1.0
 **日期**: 2026-09-08
 **适用**: FLASH 4.8 / FLASHSNB (SNB 专用树)
@@ -116,6 +118,43 @@ solnVec(QENL_VAR,i,j,1) = -(&
 - 写入位置必须在计算该变量的物理模块的推进例程里（Diffuse 单元的热传导在
   `diff_advanceTherm`），且每个时间步刷新，否则 plt 记录的是陈旧值。
 
+### 3.1 F90 覆盖副本生命周期
+
+新增物理量往往不仅要在 Config 开槽，还要改写物理模块来写数据。此时把修改过的
+F90 作为**本地覆盖副本**随场景维护，而不是直接改 WSL 原生 FLASH physics 源码。
+
+1. **真源目录**：场景内的 `flash_input_templates/` 或 `flash_input/` 是覆盖件真源；
+   objdir 中的同名文件是生成物，禁止直接作为长期修改对象。
+2. **生成阶段**：场景生成脚本先把覆盖件复制到 `flash_input/`（或在 run/submit
+   shell 中由 `$SCRIPT_DIR` 复制），再执行 `./setup`。
+3. **setup 后必须重拷**：setup 可能把 `SimulationMain/<SimName>/` 中的同名文件
+   改成指向源码树的软链，导致本地覆盖件静默失效。VCH_ml_de2um_ecl 的
+   `install_ecl_overrides()` 因此幂等修补 shell，在 setup 之后重新复制全部覆盖件。
+4. **哈希校验**：重拷后用 `md5sum`（或 sha256）比对源与目标，不一致立即退出；
+   避免“以为改了覆盖件、实际编译的是原始源码”的静默失败。
+5. **重编规则**：改 Config 或任一覆盖 F90 → 必须重新 setup + make；只改
+   `plot_var_N` 白名单属于运行时配置，不需重编。
+6. **辅助补丁也纳入同一链条**：`patch_flash_maps.py`、`io_h5create_dataset.c`
+   等非 F90 覆盖件同样在 setup 后安装并校验，解决 4 字符截断重名或 HDF5
+   dataset 重名问题。
+
+### 3.2 已有变量与内置变量的复用原则
+
+开新变量前先查三处：`Config`、`Flash.h`、chk 的 `unknown names`。已有变量能复用
+就不要重复开槽：
+
+- MGD 自带 `r001..r010` 群能量变量；`VCH_ml_de2um_ecl` 直接复用，
+  Config 中只新增 `q01..q10` / `s01..s10`。重复声明 `r001..r010` 会触发
+  HDF5 `name already exists`。
+- SNB 场景已有 18 个诊断变量（`QESH/QEFL/QENL/.../COGQ`）；`SNBVTi2um_hot`
+  又追加 `CG01..CG19`、`MP01..MP19`、`MR01..MR19` 共 57 个电子能群变量
+  （分别记录 \(Q_g\)、\(\Lambda_g\)、\(\nu_g\)）。在同一场景扩展时应沿用
+  现有声明与写入例程，不要为同一物理量再开一组新槽位。
+- 变量名 ≤4 字符；提交前用预检脚本检查 overlong、missing 和“前 4 字符截断后
+  重名”。MGD 长名 `nonrep_mgdr_*` 需用 map 补丁改为唯一短名 `mg01..mg10`。
+- chk 保存全部 unk，plt 才受 `plot_var_N` 白名单限制；若变量已在 chk 中但
+  plt 没有，只需改 par 白名单，不要重新声明变量。
+
 ## 4. setup 生成索引（Flash.h）
 
 `./setup` 时，FLASH 按 Config 的声明顺序为所有 VARIABLE/SPECIES 统一编号，
@@ -223,6 +262,16 @@ print(np.nanmax(np.abs(arr)))     # >0 → SNB 变量已激活并有数据
 也按这 5 步倒查：Config 有没有 → 代码写没写（Flash.h 索引存在吗）→ setup
 是不是旧的 → par 点名了吗 → 数据是不是全 0。
 
+## 7A. 案例对照：ecl 能量插桩诊断 vs SNB 电子能群变量
+
+| 场景 | Config 变量 | 已有变量处理 | F90 覆盖与校验 |
+|---|---|---|---|
+| `flash/scenarios/private/tracer/equations/VCH_ml_de2um_ecl/` | 16 个能量诊断量（`eu0 cto cot chy cra cdf cso cla chx cox ceu cii crr fxm fxe fxr`）+ `q01..q10` / `s01..s10`，共 36 个新增 | `r001..r010` 由 MGD 内置输出，禁止重复声明；群能量直接复用，避免 HDF5 dataset 重名 | `flash_input_templates/` 中 `Driver_evolveFlash.F90`、`Driver_sourceTerms.F90`、`RadTrans.F90`、`Simulation_adjustEvolution.F90`、两个 IO 覆盖件，以及 `patch_flash_maps.py` / `io_h5create_dataset.c`；setup 后重拷并 md5 校验，map 补丁把 `nonrep_mgdr_*` 映射为 `mg01..mg10` |
+| `flash/scenarios/private/tracer/SNB/SNBVTi2um_hot/` | 18 个 SNB 诊断量（`QESH QEFL QENL NELE MFPE MFPR QESX QESY GRQX GRQY GRAQ CORQ QEXG QEYG GRGX GRGY GRQG COGQ`）+ 57 个电子能群量（`CG01..CG19`、`MP01..MP19`、`MR01..MR19`） | 电子能群量沿用 SNB 原有 19 群口径；新增 `sim_snbGpDump` 控制是否 dump 到 chk；同一物理量不要重复开槽 | `flash_input/` 下 12 个 F90 副本（含 `diff_advanceTherm.F90`、`Driver_evolveFlash.F90`、`mgd_qesh.F90`、Hydro/Diffuse 相关覆盖件）和 `SNB_F90_PROVENANCE.md`；覆盖件来源与部署需可追溯 |
+
+两个案例共同说明：Config 只负责开槽，真正的物理含义由 F90 写入逻辑决定；
+覆盖件必须在 setup 后重新安装并校验哈希，已有/内置变量优先复用。
+
 ## 8. 常见坑与检查清单
 
 | # | 坑 | 现象 / 对策 |
@@ -235,11 +284,17 @@ print(np.nanmax(np.abs(arr)))     # >0 → SNB 变量已激活并有数据
 | 6 | 在 Config 中间插变量 | 其后所有变量索引 +1，跨单元 diff 时 idx 变化正常现象；代码一律用宏不受影响。 |
 | 7 | AMR 输出用默认 load() 读 | 非叶子块陈旧数据混入。用 `extraction_mode="yt"/"h5py"`。 |
 | 8 | chk 与 plt 混淆 | chk 存全量 unk（不看白名单），plt 才是白名单制；诊断用 plt。 |
+| 9 | 重复声明内置变量 | MGD `r001..r010` 已内置，Config 再声明会 `name already exists`；先查 `unknown names` 再开槽。 |
+| 10 | setup 后覆盖件被软链替换 | 同名 F90 被 setup 改回源码软链，本地修改静默失效；setup 后重拷并 md5/sha256 校验。 |
+| 11 | F90 副本哈希不一致 | 源与目标不一致仍编译 → 写入逻辑不是预期版本；校验失败立即退出，不继续 make。 |
+| 12 | 已有变量重复开槽 | 同一物理量声明第二组短名 → Flash.h 索引漂移、chk 出现重复/空变量；复用现有声明和写入例程。 |
 
 **最小检查清单**（新变量上线前）：
 
-- [ ] Config 有 `VARIABLE XXX`
+- [ ] 已查 `unknown names` / `Flash.h`，确认不是内置或已有变量
+- [ ] Config 有 `VARIABLE XXX`，且变量名 ≤4 字符、截断后不重名
 - [ ] 源代码有 `solnVec(XXX_VAR, ...) = ...`（或等效写入）
+- [ ] 覆盖 F90 真源已复制到场景模板目录；setup 后已重拷并哈希校验一致
 - [ ] `grep "define XXX_VAR" objdir/Flash.h` 能查到
 - [ ] par 有 `plot_var_N = "XXX"` 且编号连续
 - [ ] 首跑后 `plt` 数据集 `xxx` 非零
